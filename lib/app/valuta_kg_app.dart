@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:valutakg/core/theme/app_theme.dart';
+import 'package:valutakg/features/credit_offers/data/datasources/credit_offers_remote_data_source.dart';
+import 'package:valutakg/features/credit_offers/data/repositories/credit_offers_repository_impl.dart';
+import 'package:valutakg/features/credit_offers/domain/use_cases/get_credit_offers.dart';
 import 'package:valutakg/features/crypto_market/data/repositories/mock_crypto_market_repository.dart';
 import 'package:valutakg/features/crypto_market/domain/use_cases/get_market_snapshot.dart';
 import 'package:valutakg/features/crypto_market/presentation/pages/crypto_home_page.dart';
@@ -8,10 +11,16 @@ import 'package:valutakg/features/rates/data/repositories/rates_repository_impl.
 import 'package:valutakg/features/rates/domain/use_cases/get_rates_snapshot.dart';
 
 class ValutaKgApp extends StatefulWidget {
-  const ValutaKgApp({this.getMarketSnapshot, this.getRatesSnapshot, super.key});
+  const ValutaKgApp({
+    this.getMarketSnapshot,
+    this.getRatesSnapshot,
+    this.getCreditOffers,
+    super.key,
+  });
 
   final GetMarketSnapshot? getMarketSnapshot;
   final GetRatesSnapshot? getRatesSnapshot;
+  final GetCreditOffers? getCreditOffers;
 
   @override
   State<ValutaKgApp> createState() => _ValutaKgAppState();
@@ -20,6 +29,7 @@ class ValutaKgApp extends StatefulWidget {
 class _ValutaKgAppState extends State<ValutaKgApp> {
   late final GetMarketSnapshot _getMarketSnapshot;
   late final GetRatesSnapshot _getRatesSnapshot;
+  late final GetCreditOffers _getCreditOffers;
   ThemeMode _themeMode = ThemeMode.dark;
 
   @override
@@ -31,6 +41,11 @@ class _ValutaKgAppState extends State<ValutaKgApp> {
     _getRatesSnapshot =
         widget.getRatesSnapshot ??
         GetRatesSnapshot(RatesRepositoryImpl(RatesRemoteDataSource()));
+    _getCreditOffers =
+        widget.getCreditOffers ??
+        GetCreditOffers(
+          CreditOffersRepositoryImpl(CreditOffersRemoteDataSource()),
+        );
   }
 
   void _toggleTheme() {
@@ -52,6 +67,7 @@ class _ValutaKgAppState extends State<ValutaKgApp> {
       home: CryptoHomePage(
         marketSnapshot: _getMarketSnapshot(),
         getRatesSnapshot: _getRatesSnapshot,
+        getCreditOffers: _getCreditOffers,
         themeMode: _themeMode,
         onThemeChanged: _toggleTheme,
       ),
