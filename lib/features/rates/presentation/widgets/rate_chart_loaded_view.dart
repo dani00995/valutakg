@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:valutakg/core/theme/app_theme.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_point.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_snapshot.dart';
-import 'package:valutakg/features/rates/presentation/widgets/rate_chart_painter.dart';
 
 class RateChartLoadedView extends StatelessWidget {
   const RateChartLoadedView({
@@ -97,15 +97,11 @@ class RateChartLoadedView extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned.fill(
-                    child: CustomPaint(
-                      painter: RateChartPainter(
-                        buyPoints: snapshot.buy,
-                        sellPoints: snapshot.sell,
+                    child: LineChart(
+                      _chartData(
+                        context: context,
                         buyColor: AppTheme.success,
                         sellColor: AppTheme.accent,
-                        gridColor: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.08),
                       ),
                     ),
                   ),
@@ -164,6 +160,126 @@ class RateChartLoadedView extends StatelessWidget {
     }
     return points.last.value.toStringAsFixed(2);
   }
+
+  LineChartData _chartData({
+    required BuildContext context,
+    required Color buyColor,
+    required Color sellColor,
+  }) {
+    final bounds = _RateChartBounds.fromPoints([
+      ...snapshot.buy,
+      ...snapshot.sell,
+    ]);
+    final gridColor = Theme.of(
+      context,
+    ).colorScheme.onSurface.withValues(alpha: 0.08);
+
+    return LineChartData(
+      minX: bounds.minX,
+      maxX: bounds.maxX,
+      minY: bounds.minY,
+      maxY: bounds.maxY,
+      clipData: const FlClipData.all(),
+      gridData: FlGridData(
+        drawVerticalLine: false,
+        getDrawingHorizontalLine: (_) =>
+            FlLine(color: gridColor, strokeWidth: 1),
+      ),
+      borderData: FlBorderData(show: false),
+      titlesData: const FlTitlesData(
+        leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      ),
+      lineTouchData: LineTouchData(
+        touchTooltipData: LineTouchTooltipData(
+          getTooltipItems: (spots) {
+            return spots
+                .map((spot) {
+                  return LineTooltipItem(
+                    spot.y.toStringAsFixed(2),
+                    TextStyle(
+                      color: spot.barIndex == 0 ? buyColor : sellColor,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  );
+                })
+                .toList(growable: false);
+          },
+        ),
+      ),
+      lineBarsData: [
+        _lineBarData(snapshot.buy, buyColor),
+        _lineBarData(snapshot.sell, sellColor),
+      ],
+    );
+  }
+
+  LineChartBarData _lineBarData(List<RateChartPoint> points, Color color) {
+    return LineChartBarData(
+      spots: points.map(_toSpot).toList(growable: false),
+      isCurved: true,
+      color: color,
+      barWidth: 2.5,
+      isStrokeCapRound: true,
+      dotData: const FlDotData(show: false),
+      belowBarData: BarAreaData(
+        show: true,
+        color: color.withValues(alpha: 0.08),
+      ),
+    );
+  }
+
+  FlSpot _toSpot(RateChartPoint point) {
+    return FlSpot(point.time.millisecondsSinceEpoch.toDouble(), point.value);
+  }
+}
+
+class _RateChartBounds {
+  const _RateChartBounds({
+    required this.minX,
+    required this.maxX,
+    required this.minY,
+    required this.maxY,
+  });
+
+  factory _RateChartBounds.fromPoints(List<RateChartPoint> points) {
+    var minX = points.first.time.millisecondsSinceEpoch.toDouble();
+    var maxX = minX;
+    var minY = points.first.value;
+    var maxY = minY;
+
+    for (final point in points) {
+      final x = point.time.millisecondsSinceEpoch.toDouble();
+      if (x < minX) {
+        minX = x;
+      }
+      if (x > maxX) {
+        maxX = x;
+      }
+      if (point.value < minY) {
+        minY = point.value;
+      }
+      if (point.value > maxY) {
+        maxY = point.value;
+      }
+    }
+
+    final yPadding = ((maxY - minY).abs() * 0.12).clamp(0.05, 1.0);
+
+    return _RateChartBounds(
+      minX: minX,
+      maxX: maxX == minX ? minX + 1 : maxX,
+      minY: minY - yPadding,
+      maxY: maxY + yPadding,
+    );
+  }
+
+  final double minX;
+  final double maxX;
+  final double minY;
+  final double maxY;
 }
 
 class _CurrencySelector extends StatelessWidget {
