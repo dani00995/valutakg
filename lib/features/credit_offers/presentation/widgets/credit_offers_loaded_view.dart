@@ -30,7 +30,7 @@ class CreditOffersLoadedView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 214,
+          height: 246,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: snapshot.offers.length,

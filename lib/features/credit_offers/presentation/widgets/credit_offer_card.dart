@@ -52,12 +52,12 @@ class CreditOfferCard extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 16),
               CreditOfferMetaRow(
                 rate: offer.minRateLabel ?? _rateLabel(),
                 period: offer.maxPeriodLabel ?? _periodLabel(),
               ),
-              const SizedBox(height: 12),
+              const Spacer(),
               Text(
                 _subtitle(),
                 maxLines: 1,

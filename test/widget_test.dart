@@ -25,7 +25,10 @@ void main() {
     expect(find.text('Exchange rates'), findsOneWidget);
     expect(find.text('NBKR'), findsOneWidget);
     expect(find.text('Credit offers'), findsOneWidget);
-    expect(find.text('Online credit'), findsOneWidget);
+    expect(
+      find.text('Агро: Под поручительство или под залог автотранспорта'),
+      findsOneWidget,
+    );
     expect(find.text('Home'), findsWidgets);
 
     await tester.scrollUntilVisible(
@@ -81,13 +84,13 @@ class _FakeCreditOffersRepository implements CreditOffersRepository {
       offers: [
         CreditOffer(
           id: 31,
-          title: 'Online credit',
+          title: 'Агро: Под поручительство или под залог автотранспорта',
           bankTitle: 'MBANK',
           bankLogoUrl: null,
-          minRateLabel: 'from 25.00%',
-          maxPeriodLabel: 'up to 3 years',
+          minRateLabel: 'от 25,00%',
+          maxPeriodLabel: 'до 3 лет',
           currencyCodes: ['KGS'],
-          typeTitles: ['Online credits'],
+          typeTitles: ['Онлайн кредиты'],
           rates: [
             CreditRate(
               currencyTitle: 'Kyrgyz som',
