@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/rates/domain/entities/rates_snapshot.dart';
 import 'package:valutakg/features/rates/presentation/widgets/central_bank_rates_strip.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rates_comparison_table.dart';
@@ -26,7 +27,7 @@ class RatesLoadedView extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Exchange rates',
+                    context.l10n.exchangeRates,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.titleLarge,

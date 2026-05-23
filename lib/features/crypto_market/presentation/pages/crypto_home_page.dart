@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/credit_offers/presentation/pages/credit_offers_page.dart';
 import 'package:valutakg/features/crypto_market/domain/entities/market_snapshot.dart';
 import 'package:valutakg/features/crypto_market/presentation/widgets/home_header.dart';
@@ -11,6 +12,7 @@ import 'package:valutakg/features/rates/presentation/widgets/rate_chart_section.
 import 'package:valutakg/features/rates/presentation/widgets/rate_organizations_section.dart';
 import 'package:valutakg/features/rates/presentation/pages/statistics_page.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rates_header_section.dart';
+import 'package:valutakg/features/settings/presentation/pages/settings_page.dart';
 
 class CryptoHomePage extends StatefulWidget {
   const CryptoHomePage({
@@ -39,6 +41,7 @@ class _CryptoHomePageState extends State<CryptoHomePage> {
         child: Column(
           children: [
             HomeHeader(
+              title: _title(context),
               themeMode: widget.themeMode,
               onThemeChanged: widget.onThemeChanged,
             ),
@@ -49,7 +52,7 @@ class _CryptoHomePageState extends State<CryptoHomePage> {
                   _HomeTab(marketSnapshot: widget.marketSnapshot),
                   const CreditOffersPage(),
                   const StatisticsPage(),
-                  _PlaceholderTab(title: 'Settings'),
+                  const SettingsPage(),
                 ],
               ),
             ),
@@ -63,6 +66,15 @@ class _CryptoHomePageState extends State<CryptoHomePage> {
         },
       ),
     );
+  }
+
+  String _title(BuildContext context) {
+    return switch (_selectedIndex) {
+      0 => context.l10n.home,
+      1 => context.l10n.credits,
+      2 => context.l10n.statistics,
+      _ => context.l10n.settings,
+    };
   }
 }
 
@@ -84,27 +96,14 @@ class _HomeTab extends StatelessWidget {
         const SizedBox(height: 24),
         PortfolioSummary(snapshot: marketSnapshot),
         const SizedBox(height: 24),
-        const SectionTitle(title: 'Recently Risen'),
+        SectionTitle(title: context.l10n.recentlyRisen),
         const SizedBox(height: 12),
         TrendingCoins(coins: marketSnapshot.trendingCoins),
         const SizedBox(height: 24),
-        const SectionTitle(title: 'Market Watch'),
+        SectionTitle(title: context.l10n.marketWatch),
         const SizedBox(height: 12),
         MarketList(coins: marketSnapshot.marketCoins),
       ],
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  const _PlaceholderTab({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(title, style: Theme.of(context).textTheme.titleLarge),
     );
   }
 }

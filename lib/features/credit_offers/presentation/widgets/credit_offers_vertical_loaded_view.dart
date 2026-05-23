@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/credit_offers/domain/entities/credit_offers_snapshot.dart';
 import 'package:valutakg/features/credit_offers/presentation/widgets/credit_offer_list_card.dart';
 
@@ -18,7 +19,7 @@ class CreditOffersVerticalLoadedView extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Кредиты',
+                context.l10n.credits,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.titleLarge,
@@ -26,7 +27,7 @@ class CreditOffersVerticalLoadedView extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Text(
-              '${snapshot.offers.length} предложений',
+              context.l10n.countOffers(snapshot.offers.length),
               style: textTheme.labelMedium,
             ),
           ],

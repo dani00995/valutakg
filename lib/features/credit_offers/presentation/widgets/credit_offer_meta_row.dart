@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 
 class CreditOfferMetaRow extends StatelessWidget {
   const CreditOfferMetaRow({
@@ -15,11 +16,11 @@ class CreditOfferMetaRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _Metric(label: 'Rate', value: rate),
+          child: _Metric(label: context.l10n.rate, value: rate),
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: _Metric(label: 'Term', value: period),
+          child: _Metric(label: context.l10n.term, value: period),
         ),
       ],
     );

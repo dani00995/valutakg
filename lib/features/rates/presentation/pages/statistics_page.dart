@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
 import 'package:valutakg/features/rates/presentation/widgets/currency_calculator.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rates_message_card.dart';
@@ -23,7 +24,7 @@ class StatisticsPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
             RatesMessageCard(
-              message: state.errorMessage ?? 'Loading calculator data...',
+              message: state.errorMessage ?? context.l10n.loadingCalculatorData,
               isLoading: state.isLoading,
             ),
           ],

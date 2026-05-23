@@ -3,11 +3,13 @@ import 'package:valutakg/features/crypto_market/presentation/widgets/square_icon
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
+    required this.title,
     required this.themeMode,
     required this.onThemeChanged,
     super.key,
   });
 
+  final String title;
   final ThemeMode themeMode;
   final VoidCallback onThemeChanged;
 
@@ -22,7 +24,7 @@ class HomeHeader extends StatelessWidget {
         children: [
           SquareIconButton(icon: Icons.menu_rounded, onPressed: () {}),
           const Spacer(),
-          Text('Home', style: textTheme.titleMedium),
+          Text(title, style: textTheme.titleMedium),
           const Spacer(),
           SquareIconButton(
             icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import 'package:valutakg/app/language_cubit.dart';
 import 'package:valutakg/app/theme_cubit.dart';
 import 'package:valutakg/features/credit_offers/data/datasources/credit_offers_remote_data_source.dart';
 import 'package:valutakg/features/credit_offers/data/repositories/credit_offers_repository_impl.dart';
@@ -34,6 +35,7 @@ void configureDependencies() {
 
   getIt
     ..registerFactory(ThemeCubit.new)
+    ..registerFactory(LanguageCubit.new)
     ..registerLazySingleton(
       () => Dio(
         BaseOptions(

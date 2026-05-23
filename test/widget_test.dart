@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:valutakg/app/language_cubit.dart';
 import 'package:valutakg/app/valuta_kg_app.dart';
 import 'package:valutakg/app/theme_cubit.dart';
 import 'package:valutakg/core/di/service_locator.dart';
@@ -40,12 +41,12 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(const ValutaKgApp());
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('Exchange rates'), findsOneWidget);
+    expect(find.text('Курсы валют'), findsOneWidget);
     expect(find.text('NBKR'), findsOneWidget);
-    expect(find.text('USD trend'), findsOneWidget);
-    expect(find.textContaining('Updated'), findsOneWidget);
+    expect(find.text('USD график'), findsOneWidget);
+    expect(find.textContaining('Обновлено'), findsOneWidget);
 
     await tester.ensureVisible(
       find.byKey(const ValueKey('rate-chart-currency-eur')),
@@ -54,7 +55,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('EUR trend'), findsOneWidget);
+    expect(find.text('EUR график'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Курсы по банкам'),
@@ -79,24 +80,36 @@ void main() {
       find.text('Агро: Под поручительство или под залог автотранспорта'),
       findsOneWidget,
     );
-    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Главная'), findsWidgets);
 
-    await tester.tap(find.text('Home').last);
+    await tester.tap(find.text('Главная').last);
     await tester.pump();
 
     await tester.scrollUntilVisible(
-      find.text('Portfolio'),
+      find.text('Портфель'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
 
-    expect(find.text('Portfolio'), findsOneWidget);
+    expect(find.text('Портфель'), findsOneWidget);
 
-    await tester.tap(find.text('Statistic'));
+    await tester.tap(find.text('Статистика'));
     await tester.pump();
 
     expect(find.text('Калькулятор'), findsOneWidget);
     expect(find.text('Результат'), findsOneWidget);
+
+    await tester.tap(find.text('Настройки'));
+    await tester.pump();
+
+    expect(find.text('Язык'), findsOneWidget);
+    expect(find.text('Оформление'), findsOneWidget);
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings'), findsWidgets);
+    expect(find.text('Language'), findsOneWidget);
 
     await tester.tap(find.text('Home').last);
     await tester.pump();
@@ -127,6 +140,7 @@ void main() {
 void _configureTestDependencies() {
   getIt
     ..registerFactory(ThemeCubit.new)
+    ..registerFactory(LanguageCubit.new)
     ..registerLazySingleton<CryptoMarketRepository>(
       MockCryptoMarketRepository.new,
     )

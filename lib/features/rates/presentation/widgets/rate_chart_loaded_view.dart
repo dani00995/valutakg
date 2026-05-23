@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/core/theme/app_theme.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_point.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_snapshot.dart';
@@ -44,7 +45,7 @@ class RateChartLoadedView extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${snapshot.currencyCode} trend',
+                    context.l10n.trendFor(snapshot.currencyCode),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.titleLarge,
@@ -52,7 +53,7 @@ class RateChartLoadedView extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  _updatedAtLabel(),
+                  _updatedAtLabel(context),
                   maxLines: 1,
                   style: textTheme.labelMedium,
                 ),
@@ -71,11 +72,11 @@ class RateChartLoadedView extends StatelessWidget {
               children: [
                 _LegendItem(
                   color: AppTheme.success,
-                  label: 'Buy ${_lastValue(snapshot.buy)}',
+                  label: '${context.l10n.buy} ${_lastValue(snapshot.buy)}',
                 ),
                 _LegendItem(
                   color: AppTheme.accent,
-                  label: 'Sell ${_lastValue(snapshot.sell)}',
+                  label: '${context.l10n.sell} ${_lastValue(snapshot.sell)}',
                 ),
               ],
             ),
@@ -132,7 +133,7 @@ class RateChartLoadedView extends StatelessWidget {
     );
   }
 
-  String _updatedAtLabel() {
+  String _updatedAtLabel(BuildContext context) {
     final lastPoint = _lastPoint();
     if (lastPoint == null) {
       return '';
@@ -141,7 +142,7 @@ class RateChartLoadedView extends StatelessWidget {
     final time = lastPoint.time.toLocal();
     final hour = time.hour.toString().padLeft(2, '0');
     final minute = time.minute.toString().padLeft(2, '0');
-    return 'Updated $hour:$minute';
+    return context.l10n.updatedAt('$hour:$minute');
   }
 
   RateChartPoint? _lastPoint() {

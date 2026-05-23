@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_organization.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rate_organization_card.dart';
 
@@ -14,7 +15,7 @@ class RateOrganizationsLoadedView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Курсы по банкам', style: textTheme.titleLarge),
+        Text(context.l10n.bankRates, style: textTheme.titleLarge),
         const SizedBox(height: 12),
         ...organizations.map(
           (organization) => Padding(

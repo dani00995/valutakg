@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 
 class HomeNavigation extends StatelessWidget {
   const HomeNavigation({
@@ -15,24 +16,24 @@ class HomeNavigation extends StatelessWidget {
     return NavigationBar(
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected,
-      destinations: const [
+      destinations: [
         NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home_rounded),
-          label: 'Home',
+          icon: const Icon(Icons.home_outlined),
+          selectedIcon: const Icon(Icons.home_rounded),
+          label: context.l10n.home,
         ),
         NavigationDestination(
-          icon: Icon(Icons.credit_card_outlined),
-          selectedIcon: Icon(Icons.credit_card_rounded),
-          label: 'Кредиты',
+          icon: const Icon(Icons.credit_card_outlined),
+          selectedIcon: const Icon(Icons.credit_card_rounded),
+          label: context.l10n.credits,
         ),
         NavigationDestination(
-          icon: Icon(Icons.pie_chart_outline_rounded),
-          label: 'Statistic',
+          icon: const Icon(Icons.pie_chart_outline_rounded),
+          label: context.l10n.statistics,
         ),
         NavigationDestination(
-          icon: Icon(Icons.settings_outlined),
-          label: 'Settings',
+          icon: const Icon(Icons.settings_outlined),
+          label: context.l10n.settings,
         ),
       ],
     );

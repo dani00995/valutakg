@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/rates/domain/entities/currency_rate.dart';
 import 'package:valutakg/features/rates/domain/entities/rates_snapshot.dart';
 import 'package:valutakg/features/rates/domain/use_cases/calculate_currency_conversion.dart';
@@ -45,10 +46,10 @@ class _CurrencyCalculatorState extends State<CurrencyCalculator> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Калькулятор', style: textTheme.titleLarge),
+            Text(context.l10n.calculator, style: textTheme.titleLarge),
             const SizedBox(height: 6),
             Text(
-              'Расчет по курсам из верхнего блока',
+              context.l10n.calculatorDescription,
               style: textTheme.bodyMedium,
             ),
             const SizedBox(height: 18),
@@ -57,9 +58,9 @@ class _CurrencyCalculatorState extends State<CurrencyCalculator> {
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
-              decoration: const InputDecoration(
-                labelText: 'Сумма',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.amount,
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -68,7 +69,7 @@ class _CurrencyCalculatorState extends State<CurrencyCalculator> {
               children: [
                 Expanded(
                   child: _CurrencyDropdown(
-                    label: 'Из',
+                    label: context.l10n.from,
                     value: _fromCode,
                     currencies: _currencies(),
                     onChanged: (value) => setState(() => _fromCode = value),
@@ -76,14 +77,14 @@ class _CurrencyCalculatorState extends State<CurrencyCalculator> {
                 ),
                 const SizedBox(width: 12),
                 IconButton(
-                  tooltip: 'Поменять валюты',
+                  tooltip: context.l10n.swapCurrencies,
                   onPressed: _swapCurrencies,
                   icon: const Icon(Icons.swap_horiz_rounded),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: _CurrencyDropdown(
-                    label: 'В',
+                    label: context.l10n.to,
                     value: _toCode,
                     currencies: _currencies(),
                     onChanged: (value) => setState(() => _toCode = value),
@@ -93,14 +94,14 @@ class _CurrencyCalculatorState extends State<CurrencyCalculator> {
             ),
             const SizedBox(height: 14),
             SegmentedButton<CalculatorRateType>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: CalculatorRateType.average,
-                  label: Text('Средний'),
+                  label: Text(context.l10n.average),
                 ),
                 ButtonSegment(
                   value: CalculatorRateType.best,
-                  label: Text('Лучший'),
+                  label: Text(context.l10n.best),
                 ),
               ],
               selected: {_rateType},
@@ -227,7 +228,7 @@ class _ResultPanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Результат', style: textTheme.labelMedium),
+            Text(context.l10n.result, style: textTheme.labelMedium),
             const SizedBox(height: 6),
             Text(
               _resultText(),

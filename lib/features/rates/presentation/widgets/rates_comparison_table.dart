@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/rates/domain/entities/currency_rate.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rates_comparison_row.dart';
 
@@ -75,14 +76,14 @@ class _RatesComparisonHeader extends StatelessWidget {
           const SizedBox(width: 68),
           Expanded(
             child: _RatesHeaderGroup(
-              title: 'Средний',
+              title: context.l10n.average,
               style: textTheme.titleMedium,
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: _RatesHeaderGroup(
-              title: 'Лучший',
+              title: context.l10n.best,
               style: textTheme.titleMedium?.copyWith(
                 color: colorScheme.primary,
               ),
@@ -116,8 +117,8 @@ class _RatesHeaderGroup extends StatelessWidget {
         const SizedBox(height: 6),
         Row(
           children: [
-            Expanded(child: _ColumnLabel('buy', style: labelStyle)),
-            Expanded(child: _ColumnLabel('sell', style: labelStyle)),
+            Expanded(child: _ColumnLabel(context.l10n.buy, style: labelStyle)),
+            Expanded(child: _ColumnLabel(context.l10n.sell, style: labelStyle)),
           ],
         ),
       ],

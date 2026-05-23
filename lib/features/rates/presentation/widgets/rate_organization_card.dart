@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_organization.dart';
 import 'package:valutakg/features/rates/presentation/widgets/organization_rate_row.dart';
 
@@ -42,7 +43,7 @@ class RateOrganizationCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        _updatedAtText(),
+                        _updatedAtText(context),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodyMedium,
@@ -63,10 +64,10 @@ class RateOrganizationCard extends StatelessWidget {
     );
   }
 
-  String _updatedAtText() {
+  String _updatedAtText(BuildContext context) {
     final updatedAt = organization.updatedAt;
     if (updatedAt == null) {
-      return 'Время обновления недоступно';
+      return context.l10n.updateTimeUnavailable;
     }
 
     final localTime = updatedAt.toLocal();
@@ -147,8 +148,8 @@ class _CardHeader extends StatelessWidget {
     return Row(
       children: [
         const SizedBox(width: 54),
-        Expanded(child: _HeaderText('buy', style: style)),
-        Expanded(child: _HeaderText('sell', style: style)),
+        Expanded(child: _HeaderText(context.l10n.buy, style: style)),
+        Expanded(child: _HeaderText(context.l10n.sell, style: style)),
       ],
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/core/theme/app_theme.dart';
 import 'package:valutakg/features/credit_offers/domain/entities/credit_offer.dart';
 import 'package:valutakg/features/credit_offers/presentation/widgets/credit_offer_logo.dart';
@@ -50,12 +51,12 @@ class CreditOfferListCard extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             CreditOfferMetaRow(
-              rate: offer.minRateLabel ?? _rateLabel(),
-              period: offer.maxPeriodLabel ?? _periodLabel(),
+              rate: offer.minRateLabel ?? _rateLabel(context),
+              period: offer.maxPeriodLabel ?? _periodLabel(context),
             ),
             const SizedBox(height: 12),
             Text(
-              _subtitle(),
+              _subtitle(context),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: textTheme.bodyMedium,
@@ -66,28 +67,30 @@ class CreditOfferListCard extends StatelessWidget {
     );
   }
 
-  String _rateLabel() {
+  String _rateLabel(BuildContext context) {
     final rate = offer.primaryRate?.rate;
     if (rate == null) {
-      return 'Rate on request';
+      return context.l10n.rateOnRequest;
     }
-    return 'from ${rate.toStringAsFixed(2)}%';
+    return context.l10n.fromRateValue(rate.toStringAsFixed(2));
   }
 
-  String _periodLabel() {
+  String _periodLabel(BuildContext context) {
     final period = offer.primaryRate?.periodMonths;
     if (period == null) {
-      return 'Flexible term';
+      return context.l10n.flexibleTerm;
     }
-    return 'up to $period mo.';
+    return context.l10n.upToMonthsValue(period);
   }
 
-  String _subtitle() {
+  String _subtitle(BuildContext context) {
     final currencies = offer.currencyCodes.take(3).join(', ');
     final type = offer.typeTitles.isEmpty ? null : offer.typeTitles.first;
 
     if (currencies.isEmpty && type == null) {
-      return offer.isIslamic ? 'Islamic finance' : 'Bank credit product';
+      return offer.isIslamic
+          ? context.l10n.islamicFinance
+          : context.l10n.bankCreditProduct;
     }
     if (type == null) {
       return currencies;

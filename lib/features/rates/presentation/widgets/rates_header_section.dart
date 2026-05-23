@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rates_loaded_view.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rates_message_card.dart';
@@ -17,7 +18,7 @@ class RatesHeaderSection extends StatelessWidget {
         }
 
         return RatesMessageCard(
-          message: state.errorMessage ?? 'Loading exchange rates...',
+          message: state.errorMessage ?? context.l10n.loadingRates,
           isLoading: state.isLoading,
         );
       },
