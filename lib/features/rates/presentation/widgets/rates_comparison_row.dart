@@ -128,10 +128,7 @@ class _RateValue extends StatelessWidget {
       textAlign: TextAlign.center,
       style: textTheme.titleMedium?.copyWith(
         color: color,
-        fontWeight: FontWeight.w800,
-        decoration: isHighlighted ? TextDecoration.underline : null,
-        decorationColor: colorScheme.primary,
-        decorationThickness: 2,
+        fontWeight: isHighlighted ? FontWeight.w800 : FontWeight.w700,
       ),
     );
   }

@@ -19,9 +19,9 @@ class RatesComparisonTable extends StatelessWidget {
     return Column(
       children: [
         const _RatesComparisonHeader(),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         const _RatesColumnLabels(),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         ...rows.map(
           (row) => RatesComparisonRow(
             code: row.code,
@@ -64,25 +64,64 @@ class _RatesComparisonHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colorScheme.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _RatesHeaderTitle(
+              title: 'Средний',
+              subtitle: 'последние 2 часа',
+              style: textTheme.titleMedium,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: SizedBox(
+              height: 28,
+              child: VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: colorScheme.outlineVariant.withValues(alpha: 0.7),
+              ),
+            ),
+          ),
+          Expanded(
+            child: _RatesHeaderTitle(
+              title: 'Лучший',
+              subtitle: 'по участникам',
+              style: textTheme.titleMedium?.copyWith(
+                color: colorScheme.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RatesColumnLabels extends StatelessWidget {
+  const _RatesColumnLabels();
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelMedium;
+
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(width: 68),
-        Expanded(
-          child: _RatesHeaderTitle(
-            title: 'Средний курс',
-            subtitle: 'за последние два часа',
-            style: textTheme.titleMedium,
-          ),
-        ),
+        Expanded(child: _ColumnLabel('avg buy', style: style)),
+        Expanded(child: _ColumnLabel('avg sell', style: style)),
         const SizedBox(width: 12),
-        Expanded(
-          child: _RatesHeaderTitle(
-            title: 'Лучший курс',
-            subtitle: 'по участникам',
-            style: textTheme.titleMedium,
-          ),
-        ),
+        Expanded(child: _ColumnLabel('best buy', style: style)),
+        Expanded(child: _ColumnLabel('best sell', style: style)),
       ],
     );
   }
@@ -105,26 +144,12 @@ class _RatesHeaderTitle extends StatelessWidget {
 
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: style,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Icon(
-              Icons.help_rounded,
-              size: 16,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ],
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: style,
         ),
         const SizedBox(height: 2),
         Text(
@@ -134,26 +159,6 @@ class _RatesHeaderTitle extends StatelessWidget {
           textAlign: TextAlign.center,
           style: textTheme.bodyMedium,
         ),
-      ],
-    );
-  }
-}
-
-class _RatesColumnLabels extends StatelessWidget {
-  const _RatesColumnLabels();
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelMedium;
-
-    return Row(
-      children: [
-        const SizedBox(width: 68),
-        Expanded(child: _ColumnLabel('покупка', style: style)),
-        Expanded(child: _ColumnLabel('продажа', style: style)),
-        const SizedBox(width: 12),
-        Expanded(child: _ColumnLabel('покупка', style: style)),
-        Expanded(child: _ColumnLabel('продажа', style: style)),
       ],
     );
   }
