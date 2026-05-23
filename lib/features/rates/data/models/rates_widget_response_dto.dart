@@ -40,7 +40,7 @@ class RatesWidgetResponseDto {
   }
 
   static List<CurrencyRate> _toCurrencyRates(Map<String, dynamic> json) {
-    const codes = ['usd', 'eur', 'rub', 'kzt', 'cny'];
+    const codes = ['usd', 'eur', 'rub', 'kzt', 'cny', 'gbp'];
 
     return codes
         .map((code) {
@@ -54,7 +54,7 @@ class RatesWidgetResponseDto {
   }
 
   static List<CentralBankRate> _toCentralBankRates(Map<String, dynamic> json) {
-    const visibleCodes = ['usd', 'eur', 'rub', 'kzt', 'cny'];
+    const visibleCodes = ['usd', 'eur', 'rub', 'kzt', 'cny', 'gbp'];
 
     return visibleCodes
         .map((code) {

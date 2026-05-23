@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:valutakg/features/rates/domain/entities/rates_snapshot.dart';
 import 'package:valutakg/features/rates/presentation/widgets/central_bank_rates_strip.dart';
-import 'package:valutakg/features/rates/presentation/widgets/rates_table.dart';
+import 'package:valutakg/features/rates/presentation/widgets/rates_comparison_table.dart';
 
 class RatesLoadedView extends StatelessWidget {
   const RatesLoadedView({required this.snapshot, super.key});
@@ -43,9 +43,10 @@ class RatesLoadedView extends StatelessWidget {
             const SizedBox(height: 16),
             CentralBankRatesStrip(rates: snapshot.centralBankRates),
             const SizedBox(height: 16),
-            RatesTable(title: 'Best today', rates: snapshot.bestRates),
-            const SizedBox(height: 16),
-            RatesTable(title: 'Average today', rates: snapshot.averageRates),
+            RatesComparisonTable(
+              averageRates: snapshot.averageRates,
+              bestRates: snapshot.bestRates,
+            ),
           ],
         ),
       ),
