@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:valutakg/features/rates/domain/entities/rates_snapshot.dart';
+import 'package:valutakg/features/rates/presentation/widgets/central_bank_rates_strip.dart';
+import 'package:valutakg/features/rates/presentation/widgets/rates_table.dart';
+
+class RatesLoadedView extends StatelessWidget {
+  const RatesLoadedView({required this.snapshot, super.key});
+
+  final RatesSnapshot snapshot;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text('Exchange rates', style: textTheme.titleLarge),
+                const Spacer(),
+                Text(_updatedAtText(), style: textTheme.labelMedium),
+              ],
+            ),
+            const SizedBox(height: 16),
+            CentralBankRatesStrip(rates: snapshot.centralBankRates),
+            const SizedBox(height: 16),
+            RatesTable(title: 'Best today', rates: snapshot.bestRates),
+            const SizedBox(height: 16),
+            RatesTable(title: 'Average today', rates: snapshot.averageRates),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _updatedAtText() {
+    final updatedAt = snapshot.updatedAt;
+    if (updatedAt == null) {
+      return '';
+    }
+
+    final localTime = updatedAt.toLocal();
+    final hour = localTime.hour.toString().padLeft(2, '0');
+    final minute = localTime.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+}

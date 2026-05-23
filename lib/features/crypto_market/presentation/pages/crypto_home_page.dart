@@ -6,16 +6,20 @@ import 'package:valutakg/features/crypto_market/presentation/widgets/market_list
 import 'package:valutakg/features/crypto_market/presentation/widgets/portfolio_summary.dart';
 import 'package:valutakg/features/crypto_market/presentation/widgets/section_title.dart';
 import 'package:valutakg/features/crypto_market/presentation/widgets/trending_coins.dart';
+import 'package:valutakg/features/rates/domain/use_cases/get_rates_snapshot.dart';
+import 'package:valutakg/features/rates/presentation/widgets/rates_header_section.dart';
 
 class CryptoHomePage extends StatelessWidget {
   const CryptoHomePage({
     required this.marketSnapshot,
+    required this.getRatesSnapshot,
     required this.themeMode,
     required this.onThemeChanged,
     super.key,
   });
 
   final MarketSnapshot marketSnapshot;
+  final GetRatesSnapshot getRatesSnapshot;
   final ThemeMode themeMode;
   final VoidCallback onThemeChanged;
 
@@ -31,6 +35,8 @@ class CryptoHomePage extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 children: [
+                  RatesHeaderSection(getRatesSnapshot: getRatesSnapshot),
+                  const SizedBox(height: 24),
                   PortfolioSummary(snapshot: marketSnapshot),
                   const SizedBox(height: 24),
                   const SectionTitle(title: 'Recently Risen'),
