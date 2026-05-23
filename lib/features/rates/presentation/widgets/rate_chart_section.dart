@@ -8,7 +8,7 @@ import 'package:valutakg/features/rates/presentation/widgets/rates_message_card.
 class RateChartSection extends StatefulWidget {
   const RateChartSection({
     required this.getRateChart,
-    this.currencyCode = 'eur',
+    this.currencyCode = 'usd',
     super.key,
   });
 
@@ -30,13 +30,15 @@ class _RateChartSectionState extends State<RateChartSection> {
   ];
 
   late String _selectedCurrencyCode;
-  late Future<RateChartSnapshot> _chartFuture;
+  RateChartSnapshot? _snapshot;
+  String? _errorMessage;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
     _selectedCurrencyCode = widget.currencyCode.toLowerCase();
-    _chartFuture = widget.getRateChart(_selectedCurrencyCode);
+    _loadChart(_selectedCurrencyCode);
   }
 
   @override
@@ -45,33 +47,27 @@ class _RateChartSectionState extends State<RateChartSection> {
     if (oldWidget.getRateChart != widget.getRateChart ||
         oldWidget.currencyCode != widget.currencyCode) {
       _selectedCurrencyCode = widget.currencyCode.toLowerCase();
-      _chartFuture = widget.getRateChart(_selectedCurrencyCode);
+      _loadChart(_selectedCurrencyCode);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<RateChartSnapshot>(
-      future: _chartFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const RatesMessageCard(
-            message: 'Loading rate chart...',
-            isLoading: true,
-          );
-        }
+    final snapshot = _snapshot;
+    if (snapshot == null) {
+      return RatesMessageCard(
+        message: _errorMessage ?? 'Loading rate chart...',
+        isLoading: _isLoading,
+      );
+    }
 
-        if (snapshot.hasError || !snapshot.hasData) {
-          return RatesMessageCard(message: _errorMessage(snapshot.error));
-        }
-
-        return RateChartLoadedView(
-          snapshot: snapshot.data!,
-          availableCurrencyCodes: _availableCurrencies,
-          selectedCurrencyCode: _selectedCurrencyCode,
-          onCurrencySelected: _selectCurrency,
-        );
-      },
+    return RateChartLoadedView(
+      snapshot: snapshot,
+      availableCurrencyCodes: _availableCurrencies,
+      selectedCurrencyCode: _selectedCurrencyCode,
+      isLoading: _isLoading,
+      errorMessage: _errorMessage,
+      onCurrencySelected: _selectCurrency,
     );
   }
 
@@ -81,13 +77,37 @@ class _RateChartSectionState extends State<RateChartSection> {
       return;
     }
 
-    setState(() {
-      _selectedCurrencyCode = normalizedCurrency;
-      _chartFuture = widget.getRateChart(normalizedCurrency);
-    });
+    _selectedCurrencyCode = normalizedCurrency;
+    _loadChart(normalizedCurrency);
   }
 
-  String _errorMessage(Object? error) {
+  Future<void> _loadChart(String currencyCode) async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final nextSnapshot = await widget.getRateChart(currencyCode);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _snapshot = nextSnapshot;
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _errorMessage = _mapErrorMessage(error);
+        _isLoading = false;
+      });
+    }
+  }
+
+  String _mapErrorMessage(Object? error) {
     if (error is RatesFailure) {
       return error.message;
     }

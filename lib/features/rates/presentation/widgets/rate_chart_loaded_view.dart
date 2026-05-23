@@ -9,6 +9,8 @@ class RateChartLoadedView extends StatelessWidget {
     required this.snapshot,
     required this.availableCurrencyCodes,
     required this.selectedCurrencyCode,
+    required this.isLoading,
+    required this.errorMessage,
     required this.onCurrencySelected,
     super.key,
   });
@@ -16,6 +18,8 @@ class RateChartLoadedView extends StatelessWidget {
   final RateChartSnapshot snapshot;
   final List<String> availableCurrencyCodes;
   final String selectedCurrencyCode;
+  final bool isLoading;
+  final String? errorMessage;
   final ValueChanged<String> onCurrencySelected;
 
   @override
@@ -47,7 +51,11 @@ class RateChartLoadedView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(_rangeLabel(), maxLines: 1, style: textTheme.labelMedium),
+                Text(
+                  _updatedAtLabel(),
+                  maxLines: 1,
+                  style: textTheme.labelMedium,
+                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -71,20 +79,55 @@ class RateChartLoadedView extends StatelessWidget {
                 ),
               ],
             ),
+            if (errorMessage != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                errorMessage!,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             SizedBox(
               height: 142,
               width: double.infinity,
-              child: CustomPaint(
-                painter: RateChartPainter(
-                  buyPoints: snapshot.buy,
-                  sellPoints: snapshot.sell,
-                  buyColor: AppTheme.success,
-                  sellColor: AppTheme.accent,
-                  gridColor: Theme.of(
-                    context,
-                  ).colorScheme.onSurface.withValues(alpha: 0.08),
-                ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: RateChartPainter(
+                        buyPoints: snapshot.buy,
+                        sellPoints: snapshot.sell,
+                        buyColor: AppTheme.success,
+                        sellColor: AppTheme.accent,
+                        gridColor: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.08),
+                      ),
+                    ),
+                  ),
+                  if (isLoading)
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surface.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Center(
+                          child: SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
@@ -93,19 +136,26 @@ class RateChartLoadedView extends StatelessWidget {
     );
   }
 
-  String _rangeLabel() {
-    final points = [...snapshot.buy, ...snapshot.sell];
-    if (points.isEmpty) {
+  String _updatedAtLabel() {
+    final lastPoint = _lastPoint();
+    if (lastPoint == null) {
       return '';
     }
 
-    final first = points.first.time;
-    final last = points.last.time;
-    return '${_dayMonth(first)} - ${_dayMonth(last)}';
+    final time = lastPoint.time.toLocal();
+    final hour = time.hour.toString().padLeft(2, '0');
+    final minute = time.minute.toString().padLeft(2, '0');
+    return 'Updated $hour:$minute';
   }
 
-  String _dayMonth(DateTime value) {
-    return '${value.day.toString().padLeft(2, '0')}.${value.month.toString().padLeft(2, '0')}';
+  RateChartPoint? _lastPoint() {
+    final points = [...snapshot.buy, ...snapshot.sell];
+    if (points.isEmpty) {
+      return null;
+    }
+
+    points.sort((first, second) => first.time.compareTo(second.time));
+    return points.last;
   }
 
   String _lastValue(List<RateChartPoint> points) {

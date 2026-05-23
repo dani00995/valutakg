@@ -32,16 +32,17 @@ void main() {
 
     expect(find.text('Exchange rates'), findsOneWidget);
     expect(find.text('NBKR'), findsOneWidget);
-    expect(find.text('EUR trend'), findsOneWidget);
+    expect(find.text('USD trend'), findsOneWidget);
+    expect(find.textContaining('Updated'), findsOneWidget);
 
     await tester.ensureVisible(
-      find.byKey(const ValueKey('rate-chart-currency-usd')),
+      find.byKey(const ValueKey('rate-chart-currency-eur')),
     );
-    await tester.tap(find.byKey(const ValueKey('rate-chart-currency-usd')));
+    await tester.tap(find.byKey(const ValueKey('rate-chart-currency-eur')));
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('USD trend'), findsOneWidget);
+    expect(find.text('EUR trend'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Credit offers'),
