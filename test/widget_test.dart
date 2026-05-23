@@ -18,6 +18,9 @@ import 'package:valutakg/features/rates/domain/use_cases/get_rates_snapshot.dart
 
 void main() {
   testWidgets('renders crypto home screen and toggles theme', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     await tester.pumpWidget(
       ValutaKgApp(
         getRatesSnapshot: GetRatesSnapshot(_FakeRatesRepository()),
@@ -30,6 +33,15 @@ void main() {
     expect(find.text('Exchange rates'), findsOneWidget);
     expect(find.text('NBKR'), findsOneWidget);
     expect(find.text('EUR trend'), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('rate-chart-currency-usd')),
+    );
+    await tester.tap(find.byKey(const ValueKey('rate-chart-currency-usd')));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('USD trend'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Credit offers'),

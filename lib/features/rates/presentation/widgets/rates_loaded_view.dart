@@ -24,9 +24,20 @@ class RatesLoadedView extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text('Exchange rates', style: textTheme.titleLarge),
-                const Spacer(),
-                Text(_updatedAtText(), style: textTheme.labelMedium),
+                Expanded(
+                  child: Text(
+                    'Exchange rates',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textTheme.titleLarge,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  _updatedAtText(),
+                  maxLines: 1,
+                  style: textTheme.labelMedium,
+                ),
               ],
             ),
             const SizedBox(height: 16),

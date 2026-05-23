@@ -20,12 +20,23 @@ class RateChartSection extends StatefulWidget {
 }
 
 class _RateChartSectionState extends State<RateChartSection> {
+  static const _availableCurrencies = [
+    'usd',
+    'eur',
+    'rub',
+    'kzt',
+    'cny',
+    'gbp',
+  ];
+
+  late String _selectedCurrencyCode;
   late Future<RateChartSnapshot> _chartFuture;
 
   @override
   void initState() {
     super.initState();
-    _chartFuture = widget.getRateChart(widget.currencyCode);
+    _selectedCurrencyCode = widget.currencyCode.toLowerCase();
+    _chartFuture = widget.getRateChart(_selectedCurrencyCode);
   }
 
   @override
@@ -33,7 +44,8 @@ class _RateChartSectionState extends State<RateChartSection> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.getRateChart != widget.getRateChart ||
         oldWidget.currencyCode != widget.currencyCode) {
-      _chartFuture = widget.getRateChart(widget.currencyCode);
+      _selectedCurrencyCode = widget.currencyCode.toLowerCase();
+      _chartFuture = widget.getRateChart(_selectedCurrencyCode);
     }
   }
 
@@ -53,9 +65,26 @@ class _RateChartSectionState extends State<RateChartSection> {
           return RatesMessageCard(message: _errorMessage(snapshot.error));
         }
 
-        return RateChartLoadedView(snapshot: snapshot.data!);
+        return RateChartLoadedView(
+          snapshot: snapshot.data!,
+          availableCurrencyCodes: _availableCurrencies,
+          selectedCurrencyCode: _selectedCurrencyCode,
+          onCurrencySelected: _selectCurrency,
+        );
       },
     );
+  }
+
+  void _selectCurrency(String currencyCode) {
+    final normalizedCurrency = currencyCode.toLowerCase();
+    if (normalizedCurrency == _selectedCurrencyCode) {
+      return;
+    }
+
+    setState(() {
+      _selectedCurrencyCode = normalizedCurrency;
+      _chartFuture = widget.getRateChart(normalizedCurrency);
+    });
   }
 
   String _errorMessage(Object? error) {
