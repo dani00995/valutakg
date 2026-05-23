@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:valutakg/main.dart';
+import 'package:valutakg/app/valuta_kg_app.dart';
 
 void main() {
   testWidgets('renders crypto home screen and toggles theme', (tester) async {
