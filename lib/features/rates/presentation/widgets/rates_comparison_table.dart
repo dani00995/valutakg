@@ -19,7 +19,7 @@ class RatesComparisonTable extends StatelessWidget {
     return Column(
       children: [
         const _RatesComparisonHeader(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         const _RatesColumnLabels(),
         const SizedBox(height: 6),
         ...rows.map(
@@ -67,35 +67,24 @@ class _RatesComparisonHeader extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
         color: colorScheme.primary.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         children: [
+          const SizedBox(width: 68),
           Expanded(
             child: _RatesHeaderTitle(
               title: 'Средний',
-              subtitle: 'последние 2 часа',
               style: textTheme.titleMedium,
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: SizedBox(
-              height: 28,
-              child: VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: colorScheme.outlineVariant.withValues(alpha: 0.7),
-              ),
-            ),
-          ),
+          const SizedBox(width: 12),
           Expanded(
             child: _RatesHeaderTitle(
               title: 'Лучший',
-              subtitle: 'по участникам',
               style: textTheme.titleMedium?.copyWith(
                 color: colorScheme.primary,
               ),
@@ -128,38 +117,19 @@ class _RatesColumnLabels extends StatelessWidget {
 }
 
 class _RatesHeaderTitle extends StatelessWidget {
-  const _RatesHeaderTitle({
-    required this.title,
-    required this.subtitle,
-    required this.style,
-  });
+  const _RatesHeaderTitle({required this.title, required this.style});
 
   final String title;
-  final String subtitle;
   final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Column(
-      children: [
-        Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: style,
-        ),
-        const SizedBox(height: 2),
-        Text(
-          subtitle,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: textTheme.bodyMedium,
-        ),
-      ],
+    return Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: style,
     );
   }
 }
