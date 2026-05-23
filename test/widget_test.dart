@@ -65,18 +65,24 @@ void main() {
     expect(find.text('Курсы по банкам'), findsOneWidget);
     expect(find.text('MBANK'), findsWidgets);
 
-    await tester.scrollUntilVisible(
-      find.text('Credit offers'),
-      200,
-      scrollable: find.byType(Scrollable).first,
+    expect(find.text('Кредиты'), findsOneWidget);
+    expect(
+      find.text('Агро: Под поручительство или под залог автотранспорта'),
+      findsNothing,
     );
 
-    expect(find.text('Credit offers'), findsOneWidget);
+    await tester.tap(find.text('Кредиты'));
+    await tester.pump();
+
+    expect(find.text('Кредиты'), findsWidgets);
     expect(
       find.text('Агро: Под поручительство или под залог автотранспорта'),
       findsOneWidget,
     );
     expect(find.text('Home'), findsWidgets);
+
+    await tester.tap(find.text('Home').last);
+    await tester.pump();
 
     await tester.scrollUntilVisible(
       find.text('Portfolio'),
