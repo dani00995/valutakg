@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:valutakg/app/theme_cubit.dart';
 import 'package:valutakg/features/credit_offers/data/datasources/credit_offers_remote_data_source.dart';
@@ -28,25 +29,34 @@ void configureDependencies() {
 
   getIt
     ..registerFactory(ThemeCubit.new)
+    ..registerLazySingleton(
+      () => Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 20),
+          headers: const {'Accept': 'application/json'},
+        ),
+      ),
+    )
     ..registerLazySingleton<CryptoMarketRepository>(
       MockCryptoMarketRepository.new,
     )
     ..registerLazySingleton(
       () => GetMarketSnapshot(getIt<CryptoMarketRepository>()),
     )
-    ..registerLazySingleton(RatesRemoteDataSource.new)
+    ..registerLazySingleton(() => RatesRemoteDataSource(getIt<Dio>()))
     ..registerLazySingleton<RatesRepository>(
       () => RatesRepositoryImpl(getIt<RatesRemoteDataSource>()),
     )
     ..registerLazySingleton(() => GetRatesSnapshot(getIt<RatesRepository>()))
     ..registerFactory(() => RatesCubit(getIt<GetRatesSnapshot>()))
-    ..registerLazySingleton(RateChartRemoteDataSource.new)
+    ..registerLazySingleton(() => RateChartRemoteDataSource(getIt<Dio>()))
     ..registerLazySingleton<RateChartRepository>(
       () => RateChartRepositoryImpl(getIt<RateChartRemoteDataSource>()),
     )
     ..registerLazySingleton(() => GetRateChart(getIt<RateChartRepository>()))
     ..registerFactory(() => RateChartCubit(getIt<GetRateChart>()))
-    ..registerLazySingleton(CreditOffersRemoteDataSource.new)
+    ..registerLazySingleton(() => CreditOffersRemoteDataSource(getIt<Dio>()))
     ..registerLazySingleton<CreditOffersRepository>(
       () => CreditOffersRepositoryImpl(getIt<CreditOffersRemoteDataSource>()),
     )
