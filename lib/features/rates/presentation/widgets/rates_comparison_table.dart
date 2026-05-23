@@ -19,8 +19,6 @@ class RatesComparisonTable extends StatelessWidget {
     return Column(
       children: [
         const _RatesComparisonHeader(),
-        const SizedBox(height: 10),
-        const _RatesColumnLabels(),
         const SizedBox(height: 6),
         ...rows.map(
           (row) => RatesComparisonRow(
@@ -76,14 +74,14 @@ class _RatesComparisonHeader extends StatelessWidget {
         children: [
           const SizedBox(width: 68),
           Expanded(
-            child: _RatesHeaderTitle(
+            child: _RatesHeaderGroup(
               title: 'Средний',
               style: textTheme.titleMedium,
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: _RatesHeaderTitle(
+            child: _RatesHeaderGroup(
               title: 'Лучший',
               style: textTheme.titleMedium?.copyWith(
                 color: colorScheme.primary,
@@ -96,40 +94,33 @@ class _RatesComparisonHeader extends StatelessWidget {
   }
 }
 
-class _RatesColumnLabels extends StatelessWidget {
-  const _RatesColumnLabels();
-
-  @override
-  Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelMedium;
-
-    return Row(
-      children: [
-        const SizedBox(width: 68),
-        Expanded(child: _ColumnLabel('avg buy', style: style)),
-        Expanded(child: _ColumnLabel('avg sell', style: style)),
-        const SizedBox(width: 12),
-        Expanded(child: _ColumnLabel('best buy', style: style)),
-        Expanded(child: _ColumnLabel('best sell', style: style)),
-      ],
-    );
-  }
-}
-
-class _RatesHeaderTitle extends StatelessWidget {
-  const _RatesHeaderTitle({required this.title, required this.style});
+class _RatesHeaderGroup extends StatelessWidget {
+  const _RatesHeaderGroup({required this.title, required this.style});
 
   final String title;
   final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: TextAlign.center,
-      style: style,
+    final labelStyle = Theme.of(context).textTheme.labelMedium;
+
+    return Column(
+      children: [
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: style,
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(child: _ColumnLabel('buy', style: labelStyle)),
+            Expanded(child: _ColumnLabel('sell', style: labelStyle)),
+          ],
+        ),
+      ],
     );
   }
 }
