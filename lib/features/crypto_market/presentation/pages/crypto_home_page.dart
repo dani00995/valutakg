@@ -8,6 +8,7 @@ import 'package:valutakg/features/crypto_market/presentation/widgets/portfolio_s
 import 'package:valutakg/features/crypto_market/presentation/widgets/section_title.dart';
 import 'package:valutakg/features/crypto_market/presentation/widgets/trending_coins.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rate_chart_section.dart';
+import 'package:valutakg/features/rates/presentation/widgets/rate_organizations_section.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rates_header_section.dart';
 
 class CryptoHomePage extends StatelessWidget {
@@ -37,6 +38,8 @@ class CryptoHomePage extends StatelessWidget {
                   const RatesHeaderSection(),
                   const SizedBox(height: 24),
                   const RateChartSection(),
+                  const SizedBox(height: 24),
+                  const RateOrganizationsSection(),
                   const SizedBox(height: 24),
                   const CreditOffersSection(),
                   const SizedBox(height: 24),

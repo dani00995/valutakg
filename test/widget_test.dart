@@ -14,14 +14,19 @@ import 'package:valutakg/features/crypto_market/domain/repositories/crypto_marke
 import 'package:valutakg/features/crypto_market/domain/use_cases/get_market_snapshot.dart';
 import 'package:valutakg/features/rates/domain/entities/central_bank_rate.dart';
 import 'package:valutakg/features/rates/domain/entities/currency_rate.dart';
+import 'package:valutakg/features/rates/domain/entities/organization_currency_rate.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_point.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_snapshot.dart';
+import 'package:valutakg/features/rates/domain/entities/rate_organization.dart';
+import 'package:valutakg/features/rates/domain/repositories/rate_organizations_repository.dart';
 import 'package:valutakg/features/rates/domain/entities/rates_snapshot.dart';
 import 'package:valutakg/features/rates/domain/repositories/rate_chart_repository.dart';
 import 'package:valutakg/features/rates/domain/repositories/rates_repository.dart';
 import 'package:valutakg/features/rates/domain/use_cases/get_rate_chart.dart';
+import 'package:valutakg/features/rates/domain/use_cases/get_rate_organizations.dart';
 import 'package:valutakg/features/rates/domain/use_cases/get_rates_snapshot.dart';
 import 'package:valutakg/features/rates/presentation/cubit/rate_chart_cubit.dart';
+import 'package:valutakg/features/rates/presentation/cubit/rate_organizations_cubit.dart';
 import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
 
 void main() {
@@ -50,6 +55,15 @@ void main() {
     await tester.pump();
 
     expect(find.text('EUR trend'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Курсы по банкам'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('Курсы по банкам'), findsOneWidget);
+    expect(find.text('MBANK'), findsWidgets);
 
     await tester.scrollUntilVisible(
       find.text('Credit offers'),
@@ -110,6 +124,15 @@ void _configureTestDependencies() {
     ..registerLazySingleton<RateChartRepository>(_FakeRateChartRepository.new)
     ..registerLazySingleton(() => GetRateChart(getIt<RateChartRepository>()))
     ..registerFactory(() => RateChartCubit(getIt<GetRateChart>()))
+    ..registerLazySingleton<RateOrganizationsRepository>(
+      _FakeRateOrganizationsRepository.new,
+    )
+    ..registerLazySingleton(
+      () => GetRateOrganizations(getIt<RateOrganizationsRepository>()),
+    )
+    ..registerFactory(
+      () => RateOrganizationsCubit(getIt<GetRateOrganizations>()),
+    )
     ..registerLazySingleton<CreditOffersRepository>(
       _FakeCreditOffersRepository.new,
     )
@@ -163,6 +186,26 @@ class _FakeCreditOffersRepository implements CreditOffersRepository {
         ),
       ],
     );
+  }
+}
+
+class _FakeRateOrganizationsRepository implements RateOrganizationsRepository {
+  @override
+  Future<List<RateOrganization>> getOrganizations() async {
+    return const [
+      RateOrganization(
+        id: 5,
+        title: 'MBANK',
+        url: '/bank/mbank',
+        logoUrl: null,
+        isHighlighted: true,
+        updatedAt: null,
+        rates: [
+          OrganizationCurrencyRate(code: 'USD', buy: 87.40, sell: 87.80),
+          OrganizationCurrencyRate(code: 'EUR', buy: 101.10, sell: 102.10),
+        ],
+      ),
+    ];
   }
 }
 

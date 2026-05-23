@@ -10,14 +10,19 @@ import 'package:valutakg/features/crypto_market/data/repositories/mock_crypto_ma
 import 'package:valutakg/features/crypto_market/domain/repositories/crypto_market_repository.dart';
 import 'package:valutakg/features/crypto_market/domain/use_cases/get_market_snapshot.dart';
 import 'package:valutakg/features/rates/data/datasources/rate_chart_remote_data_source.dart';
+import 'package:valutakg/features/rates/data/datasources/rate_organizations_remote_data_source.dart';
 import 'package:valutakg/features/rates/data/datasources/rates_remote_data_source.dart';
 import 'package:valutakg/features/rates/data/repositories/rate_chart_repository_impl.dart';
+import 'package:valutakg/features/rates/data/repositories/rate_organizations_repository_impl.dart';
 import 'package:valutakg/features/rates/data/repositories/rates_repository_impl.dart';
+import 'package:valutakg/features/rates/domain/repositories/rate_organizations_repository.dart';
 import 'package:valutakg/features/rates/domain/repositories/rate_chart_repository.dart';
 import 'package:valutakg/features/rates/domain/repositories/rates_repository.dart';
 import 'package:valutakg/features/rates/domain/use_cases/get_rate_chart.dart';
+import 'package:valutakg/features/rates/domain/use_cases/get_rate_organizations.dart';
 import 'package:valutakg/features/rates/domain/use_cases/get_rates_snapshot.dart';
 import 'package:valutakg/features/rates/presentation/cubit/rate_chart_cubit.dart';
+import 'package:valutakg/features/rates/presentation/cubit/rate_organizations_cubit.dart';
 import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
 
 final getIt = GetIt.instance;
@@ -56,6 +61,20 @@ void configureDependencies() {
     )
     ..registerLazySingleton(() => GetRateChart(getIt<RateChartRepository>()))
     ..registerFactory(() => RateChartCubit(getIt<GetRateChart>()))
+    ..registerLazySingleton(
+      () => RateOrganizationsRemoteDataSource(getIt<Dio>()),
+    )
+    ..registerLazySingleton<RateOrganizationsRepository>(
+      () => RateOrganizationsRepositoryImpl(
+        getIt<RateOrganizationsRemoteDataSource>(),
+      ),
+    )
+    ..registerLazySingleton(
+      () => GetRateOrganizations(getIt<RateOrganizationsRepository>()),
+    )
+    ..registerFactory(
+      () => RateOrganizationsCubit(getIt<GetRateOrganizations>()),
+    )
     ..registerLazySingleton(() => CreditOffersRemoteDataSource(getIt<Dio>()))
     ..registerLazySingleton<CreditOffersRepository>(
       () => CreditOffersRepositoryImpl(getIt<CreditOffersRemoteDataSource>()),

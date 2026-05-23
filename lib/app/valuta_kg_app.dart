@@ -7,6 +7,7 @@ import 'package:valutakg/features/credit_offers/presentation/cubit/credit_offers
 import 'package:valutakg/features/crypto_market/domain/use_cases/get_market_snapshot.dart';
 import 'package:valutakg/features/crypto_market/presentation/pages/crypto_home_page.dart';
 import 'package:valutakg/features/rates/presentation/cubit/rate_chart_cubit.dart';
+import 'package:valutakg/features/rates/presentation/cubit/rate_organizations_cubit.dart';
 import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
 
 class ValutaKgApp extends StatelessWidget {
@@ -19,6 +20,9 @@ class ValutaKgApp extends StatelessWidget {
         BlocProvider(create: (_) => getIt<ThemeCubit>()),
         BlocProvider(create: (_) => getIt<RatesCubit>()..loadRates()),
         BlocProvider(create: (_) => getIt<RateChartCubit>()..loadChart()),
+        BlocProvider(
+          create: (_) => getIt<RateOrganizationsCubit>()..loadOrganizations(),
+        ),
         BlocProvider(create: (_) => getIt<CreditOffersCubit>()..loadOffers()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
