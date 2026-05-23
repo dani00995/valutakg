@@ -1,0 +1,57 @@
+import 'package:get_it/get_it.dart';
+import 'package:valutakg/app/theme_cubit.dart';
+import 'package:valutakg/features/credit_offers/data/datasources/credit_offers_remote_data_source.dart';
+import 'package:valutakg/features/credit_offers/data/repositories/credit_offers_repository_impl.dart';
+import 'package:valutakg/features/credit_offers/domain/repositories/credit_offers_repository.dart';
+import 'package:valutakg/features/credit_offers/domain/use_cases/get_credit_offers.dart';
+import 'package:valutakg/features/credit_offers/presentation/cubit/credit_offers_cubit.dart';
+import 'package:valutakg/features/crypto_market/data/repositories/mock_crypto_market_repository.dart';
+import 'package:valutakg/features/crypto_market/domain/repositories/crypto_market_repository.dart';
+import 'package:valutakg/features/crypto_market/domain/use_cases/get_market_snapshot.dart';
+import 'package:valutakg/features/rates/data/datasources/rate_chart_remote_data_source.dart';
+import 'package:valutakg/features/rates/data/datasources/rates_remote_data_source.dart';
+import 'package:valutakg/features/rates/data/repositories/rate_chart_repository_impl.dart';
+import 'package:valutakg/features/rates/data/repositories/rates_repository_impl.dart';
+import 'package:valutakg/features/rates/domain/repositories/rate_chart_repository.dart';
+import 'package:valutakg/features/rates/domain/repositories/rates_repository.dart';
+import 'package:valutakg/features/rates/domain/use_cases/get_rate_chart.dart';
+import 'package:valutakg/features/rates/domain/use_cases/get_rates_snapshot.dart';
+import 'package:valutakg/features/rates/presentation/cubit/rate_chart_cubit.dart';
+import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
+
+final getIt = GetIt.instance;
+
+void configureDependencies() {
+  if (getIt.isRegistered<ThemeCubit>()) {
+    return;
+  }
+
+  getIt
+    ..registerFactory(ThemeCubit.new)
+    ..registerLazySingleton<CryptoMarketRepository>(
+      MockCryptoMarketRepository.new,
+    )
+    ..registerLazySingleton(
+      () => GetMarketSnapshot(getIt<CryptoMarketRepository>()),
+    )
+    ..registerLazySingleton(RatesRemoteDataSource.new)
+    ..registerLazySingleton<RatesRepository>(
+      () => RatesRepositoryImpl(getIt<RatesRemoteDataSource>()),
+    )
+    ..registerLazySingleton(() => GetRatesSnapshot(getIt<RatesRepository>()))
+    ..registerFactory(() => RatesCubit(getIt<GetRatesSnapshot>()))
+    ..registerLazySingleton(RateChartRemoteDataSource.new)
+    ..registerLazySingleton<RateChartRepository>(
+      () => RateChartRepositoryImpl(getIt<RateChartRemoteDataSource>()),
+    )
+    ..registerLazySingleton(() => GetRateChart(getIt<RateChartRepository>()))
+    ..registerFactory(() => RateChartCubit(getIt<GetRateChart>()))
+    ..registerLazySingleton(CreditOffersRemoteDataSource.new)
+    ..registerLazySingleton<CreditOffersRepository>(
+      () => CreditOffersRepositoryImpl(getIt<CreditOffersRemoteDataSource>()),
+    )
+    ..registerLazySingleton(
+      () => GetCreditOffers(getIt<CreditOffersRepository>()),
+    )
+    ..registerFactory(() => CreditOffersCubit(getIt<GetCreditOffers>()));
+}

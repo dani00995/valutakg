@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:valutakg/app/valuta_kg_app.dart';
+import 'package:valutakg/app/theme_cubit.dart';
+import 'package:valutakg/core/di/service_locator.dart';
 import 'package:valutakg/features/credit_offers/domain/entities/credit_offer.dart';
 import 'package:valutakg/features/credit_offers/domain/entities/credit_offers_snapshot.dart';
 import 'package:valutakg/features/credit_offers/domain/entities/credit_rate.dart';
 import 'package:valutakg/features/credit_offers/domain/repositories/credit_offers_repository.dart';
 import 'package:valutakg/features/credit_offers/domain/use_cases/get_credit_offers.dart';
+import 'package:valutakg/features/credit_offers/presentation/cubit/credit_offers_cubit.dart';
+import 'package:valutakg/features/crypto_market/data/repositories/mock_crypto_market_repository.dart';
+import 'package:valutakg/features/crypto_market/domain/repositories/crypto_market_repository.dart';
+import 'package:valutakg/features/crypto_market/domain/use_cases/get_market_snapshot.dart';
 import 'package:valutakg/features/rates/domain/entities/central_bank_rate.dart';
 import 'package:valutakg/features/rates/domain/entities/currency_rate.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_point.dart';
@@ -15,19 +21,20 @@ import 'package:valutakg/features/rates/domain/repositories/rate_chart_repositor
 import 'package:valutakg/features/rates/domain/repositories/rates_repository.dart';
 import 'package:valutakg/features/rates/domain/use_cases/get_rate_chart.dart';
 import 'package:valutakg/features/rates/domain/use_cases/get_rates_snapshot.dart';
+import 'package:valutakg/features/rates/presentation/cubit/rate_chart_cubit.dart';
+import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
 
 void main() {
+  setUp(() async {
+    await getIt.reset();
+    _configureTestDependencies();
+  });
+
   testWidgets('renders crypto home screen and toggles theme', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(
-      ValutaKgApp(
-        getRatesSnapshot: GetRatesSnapshot(_FakeRatesRepository()),
-        getRateChart: GetRateChart(_FakeRateChartRepository()),
-        getCreditOffers: GetCreditOffers(_FakeCreditOffersRepository()),
-      ),
-    );
+    await tester.pumpWidget(const ValutaKgApp());
     await tester.pump();
 
     expect(find.text('Exchange rates'), findsOneWidget);
@@ -86,6 +93,30 @@ void main() {
 
     expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
   });
+}
+
+void _configureTestDependencies() {
+  getIt
+    ..registerFactory(ThemeCubit.new)
+    ..registerLazySingleton<CryptoMarketRepository>(
+      MockCryptoMarketRepository.new,
+    )
+    ..registerLazySingleton(
+      () => GetMarketSnapshot(getIt<CryptoMarketRepository>()),
+    )
+    ..registerLazySingleton<RatesRepository>(_FakeRatesRepository.new)
+    ..registerLazySingleton(() => GetRatesSnapshot(getIt<RatesRepository>()))
+    ..registerFactory(() => RatesCubit(getIt<GetRatesSnapshot>()))
+    ..registerLazySingleton<RateChartRepository>(_FakeRateChartRepository.new)
+    ..registerLazySingleton(() => GetRateChart(getIt<RateChartRepository>()))
+    ..registerFactory(() => RateChartCubit(getIt<GetRateChart>()))
+    ..registerLazySingleton<CreditOffersRepository>(
+      _FakeCreditOffersRepository.new,
+    )
+    ..registerLazySingleton(
+      () => GetCreditOffers(getIt<CreditOffersRepository>()),
+    )
+    ..registerFactory(() => CreditOffersCubit(getIt<GetCreditOffers>()));
 }
 
 class _FakeRatesRepository implements RatesRepository {
