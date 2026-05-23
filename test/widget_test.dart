@@ -92,6 +92,15 @@ void main() {
 
     expect(find.text('Portfolio'), findsOneWidget);
 
+    await tester.tap(find.text('Statistic'));
+    await tester.pump();
+
+    expect(find.text('Калькулятор'), findsOneWidget);
+    expect(find.text('Результат'), findsOneWidget);
+
+    await tester.tap(find.text('Home').last);
+    await tester.pump();
+
     await tester.scrollUntilVisible(
       find.text('Recently Risen'),
       200,

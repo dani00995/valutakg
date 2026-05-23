@@ -9,6 +9,7 @@ import 'package:valutakg/features/crypto_market/presentation/widgets/section_tit
 import 'package:valutakg/features/crypto_market/presentation/widgets/trending_coins.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rate_chart_section.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rate_organizations_section.dart';
+import 'package:valutakg/features/rates/presentation/pages/statistics_page.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rates_header_section.dart';
 
 class CryptoHomePage extends StatefulWidget {
@@ -47,7 +48,7 @@ class _CryptoHomePageState extends State<CryptoHomePage> {
                 children: [
                   _HomeTab(marketSnapshot: widget.marketSnapshot),
                   const CreditOffersPage(),
-                  _PlaceholderTab(title: 'Statistic'),
+                  const StatisticsPage(),
                   _PlaceholderTab(title: 'Settings'),
                 ],
               ),
