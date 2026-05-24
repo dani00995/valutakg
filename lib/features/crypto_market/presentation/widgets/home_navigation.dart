@@ -1,29 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 
 class HomeNavigation extends StatelessWidget {
-  const HomeNavigation({super.key});
+  const HomeNavigation({
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    super.key,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
 
   @override
   Widget build(BuildContext context) {
     return NavigationBar(
-      selectedIndex: 0,
-      destinations: const [
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onDestinationSelected,
+      destinations: [
         NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home_rounded),
-          label: 'Home',
+          icon: const Icon(Icons.home_outlined),
+          selectedIcon: const Icon(Icons.home_rounded),
+          label: context.l10n.home,
         ),
         NavigationDestination(
-          icon: Icon(Icons.search_rounded),
-          label: 'Search',
+          icon: const Icon(Icons.credit_card_outlined),
+          selectedIcon: const Icon(Icons.credit_card_rounded),
+          label: context.l10n.credits,
         ),
         NavigationDestination(
-          icon: Icon(Icons.pie_chart_outline_rounded),
-          label: 'Statistic',
+          icon: const Icon(Icons.pie_chart_outline_rounded),
+          label: context.l10n.statistics,
         ),
         NavigationDestination(
-          icon: Icon(Icons.settings_outlined),
-          label: 'Settings',
+          icon: const Icon(Icons.settings_outlined),
+          label: context.l10n.settings,
         ),
       ],
     );

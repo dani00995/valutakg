@@ -1,35 +1,34 @@
 import 'package:flutter/material.dart';
-import 'package:valutakg/features/credit_offers/domain/use_cases/get_credit_offers.dart';
-import 'package:valutakg/features/credit_offers/presentation/widgets/credit_offers_section.dart';
-import 'package:valutakg/features/crypto_market/domain/entities/market_snapshot.dart';
+import 'package:valutakg/core/config/admob_config.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
+import 'package:valutakg/features/ads/presentation/widgets/admob_banner.dart';
+import 'package:valutakg/features/credit_offers/presentation/pages/credit_offers_page.dart';
 import 'package:valutakg/features/crypto_market/presentation/widgets/home_header.dart';
 import 'package:valutakg/features/crypto_market/presentation/widgets/home_navigation.dart';
-import 'package:valutakg/features/crypto_market/presentation/widgets/market_list.dart';
-import 'package:valutakg/features/crypto_market/presentation/widgets/portfolio_summary.dart';
-import 'package:valutakg/features/crypto_market/presentation/widgets/section_title.dart';
-import 'package:valutakg/features/crypto_market/presentation/widgets/trending_coins.dart';
-import 'package:valutakg/features/rates/domain/use_cases/get_rate_chart.dart';
-import 'package:valutakg/features/rates/domain/use_cases/get_rates_snapshot.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rate_chart_section.dart';
+import 'package:valutakg/features/rates/presentation/widgets/rate_organizations_section.dart';
+import 'package:valutakg/features/rates/presentation/pages/statistics_page.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rates_header_section.dart';
+import 'package:valutakg/features/settings/presentation/pages/settings_page.dart';
 
-class CryptoHomePage extends StatelessWidget {
+class CryptoHomePage extends StatefulWidget {
   const CryptoHomePage({
-    required this.marketSnapshot,
-    required this.getRatesSnapshot,
-    required this.getRateChart,
-    required this.getCreditOffers,
     required this.themeMode,
     required this.onThemeChanged,
+    this.showAds = true,
     super.key,
   });
 
-  final MarketSnapshot marketSnapshot;
-  final GetRatesSnapshot getRatesSnapshot;
-  final GetRateChart getRateChart;
-  final GetCreditOffers getCreditOffers;
   final ThemeMode themeMode;
-  final VoidCallback onThemeChanged;
+  final ValueChanged<Brightness> onThemeChanged;
+  final bool showAds;
+
+  @override
+  State<CryptoHomePage> createState() => _CryptoHomePageState();
+}
+
+class _CryptoHomePageState extends State<CryptoHomePage> {
+  var _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -38,33 +37,68 @@ class CryptoHomePage extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            HomeHeader(themeMode: themeMode, onThemeChanged: onThemeChanged),
+            HomeHeader(
+              title: _title(context),
+              themeMode: widget.themeMode,
+              onThemeChanged: widget.onThemeChanged,
+            ),
+            if (widget.showAds)
+              const AdMobBanner(placement: AdBannerPlacement.top),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: IndexedStack(
+                index: _selectedIndex,
                 children: [
-                  RatesHeaderSection(getRatesSnapshot: getRatesSnapshot),
-                  const SizedBox(height: 24),
-                  RateChartSection(getRateChart: getRateChart),
-                  const SizedBox(height: 24),
-                  CreditOffersSection(getCreditOffers: getCreditOffers),
-                  const SizedBox(height: 24),
-                  PortfolioSummary(snapshot: marketSnapshot),
-                  const SizedBox(height: 24),
-                  const SectionTitle(title: 'Recently Risen'),
-                  const SizedBox(height: 12),
-                  TrendingCoins(coins: marketSnapshot.trendingCoins),
-                  const SizedBox(height: 24),
-                  const SectionTitle(title: 'Market Watch'),
-                  const SizedBox(height: 12),
-                  MarketList(coins: marketSnapshot.marketCoins),
+                  _HomeTab(showAds: widget.showAds),
+                  const CreditOffersPage(),
+                  const StatisticsPage(),
+                  const SettingsPage(),
                 ],
               ),
             ),
+            if (widget.showAds)
+              const AdMobBanner(placement: AdBannerPlacement.bottom),
           ],
         ),
       ),
-      bottomNavigationBar: const HomeNavigation(),
+      bottomNavigationBar: HomeNavigation(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+      ),
+    );
+  }
+
+  String _title(BuildContext context) {
+    return switch (_selectedIndex) {
+      0 => context.l10n.home,
+      1 => context.l10n.credits,
+      2 => context.l10n.statistics,
+      _ => context.l10n.settings,
+    };
+  }
+}
+
+class _HomeTab extends StatelessWidget {
+  const _HomeTab({required this.showAds});
+
+  final bool showAds;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      children: [
+        const RatesHeaderSection(),
+        const SizedBox(height: 24),
+        const RateChartSection(),
+        if (showAds) ...[
+          const SizedBox(height: 24),
+          const AdMobBanner(placement: AdBannerPlacement.center),
+        ],
+        const SizedBox(height: 24),
+        const RateOrganizationsSection(),
+      ],
     );
   }
 }

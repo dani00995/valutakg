@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/core/theme/app_theme.dart';
 import 'package:valutakg/features/crypto_market/domain/entities/market_snapshot.dart';
 import 'package:valutakg/features/crypto_market/presentation/widgets/portfolio_chart.dart';
@@ -32,7 +33,7 @@ class PortfolioSummary extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  'Portfolio',
+                  context.l10n.portfolio,
                   style: textTheme.bodyMedium?.copyWith(
                     color: Colors.white.withValues(alpha: 0.72),
                   ),
