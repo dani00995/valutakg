@@ -24,7 +24,7 @@ class CryptoHomePage extends StatefulWidget {
 
   final MarketSnapshot marketSnapshot;
   final ThemeMode themeMode;
-  final VoidCallback onThemeChanged;
+  final ValueChanged<Brightness> onThemeChanged;
 
   @override
   State<CryptoHomePage> createState() => _CryptoHomePageState();

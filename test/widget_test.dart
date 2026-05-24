@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:valutakg/app/app_settings_storage.dart';
 import 'package:valutakg/app/language_cubit.dart';
 import 'package:valutakg/app/valuta_kg_app.dart';
 import 'package:valutakg/app/theme_cubit.dart';
@@ -32,8 +34,9 @@ import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
 
 void main() {
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     await getIt.reset();
-    _configureTestDependencies();
+    await _configureTestDependencies();
   });
 
   testWidgets('renders crypto home screen and toggles theme', (tester) async {
@@ -130,17 +133,20 @@ void main() {
 
     expect(find.text('Market Watch'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.light_mode_rounded));
+    await tester.tap(find.byIcon(Icons.dark_mode_rounded));
     await tester.pump();
 
-    expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.light_mode_rounded), findsOneWidget);
   });
 }
 
-void _configureTestDependencies() {
+Future<void> _configureTestDependencies() async {
+  final preferences = await SharedPreferences.getInstance();
+
   getIt
-    ..registerFactory(ThemeCubit.new)
-    ..registerFactory(LanguageCubit.new)
+    ..registerLazySingleton(() => AppSettingsStorage(preferences))
+    ..registerFactory(() => ThemeCubit(getIt<AppSettingsStorage>()))
+    ..registerFactory(() => LanguageCubit(getIt<AppSettingsStorage>()))
     ..registerLazySingleton<CryptoMarketRepository>(
       MockCryptoMarketRepository.new,
     )

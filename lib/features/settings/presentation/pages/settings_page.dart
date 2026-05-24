@@ -43,20 +43,52 @@ class SettingsPage extends StatelessWidget {
           title: context.l10n.appearance,
           child: BlocBuilder<ThemeCubit, ThemeMode>(
             builder: (context, themeMode) {
-              return SwitchListTile(
-                value: themeMode == ThemeMode.dark,
-                onChanged: (_) => context.read<ThemeCubit>().toggleTheme(),
-                title: Text(context.l10n.theme),
-                subtitle: Text(
-                  themeMode == ThemeMode.dark
-                      ? context.l10n.darkTheme
-                      : context.l10n.lightTheme,
-                ),
+              return Column(
+                children: [
+                  _ThemeModeTile(
+                    title: context.l10n.systemTheme,
+                    value: ThemeMode.system,
+                    groupValue: themeMode,
+                  ),
+                  _ThemeModeTile(
+                    title: context.l10n.lightTheme,
+                    value: ThemeMode.light,
+                    groupValue: themeMode,
+                  ),
+                  _ThemeModeTile(
+                    title: context.l10n.darkTheme,
+                    value: ThemeMode.dark,
+                    groupValue: themeMode,
+                  ),
+                ],
               );
             },
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ThemeModeTile extends StatelessWidget {
+  const _ThemeModeTile({
+    required this.title,
+    required this.value,
+    required this.groupValue,
+  });
+
+  final String title;
+  final ThemeMode value;
+  final ThemeMode groupValue;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Text(title),
+      trailing: groupValue == value ? const Icon(Icons.check_rounded) : null,
+      onTap: () {
+        context.read<ThemeCubit>().setThemeMode(value);
+      },
     );
   }
 }

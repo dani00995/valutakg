@@ -11,12 +11,15 @@ class HomeHeader extends StatelessWidget {
 
   final String title;
   final ThemeMode themeMode;
-  final VoidCallback onThemeChanged;
+  final ValueChanged<Brightness> onThemeChanged;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final isDark = themeMode == ThemeMode.dark;
+    final currentBrightness = Theme.of(context).brightness;
+    final isDark =
+        themeMode == ThemeMode.dark ||
+        themeMode == ThemeMode.system && currentBrightness == Brightness.dark;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
@@ -28,7 +31,7 @@ class HomeHeader extends StatelessWidget {
           const Spacer(),
           SquareIconButton(
             icon: isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-            onPressed: onThemeChanged,
+            onPressed: () => onThemeChanged(currentBrightness),
           ),
         ],
       ),

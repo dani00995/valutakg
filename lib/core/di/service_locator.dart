@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:valutakg/app/app_settings_storage.dart';
 import 'package:valutakg/app/language_cubit.dart';
 import 'package:valutakg/app/theme_cubit.dart';
 import 'package:valutakg/features/credit_offers/data/datasources/credit_offers_remote_data_source.dart';
@@ -28,14 +30,17 @@ import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
 
 final getIt = GetIt.instance;
 
-void configureDependencies() {
+Future<void> configureDependencies() async {
   if (getIt.isRegistered<ThemeCubit>()) {
     return;
   }
 
+  final preferences = await SharedPreferences.getInstance();
+
   getIt
-    ..registerFactory(ThemeCubit.new)
-    ..registerFactory(LanguageCubit.new)
+    ..registerLazySingleton(() => AppSettingsStorage(preferences))
+    ..registerFactory(() => ThemeCubit(getIt<AppSettingsStorage>()))
+    ..registerFactory(() => LanguageCubit(getIt<AppSettingsStorage>()))
     ..registerLazySingleton(
       () => Dio(
         BaseOptions(

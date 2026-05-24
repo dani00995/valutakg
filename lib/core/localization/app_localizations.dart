@@ -55,6 +55,7 @@ class AppLocalizations {
   String get result => _text('result');
   String get language => _text('language');
   String get theme => _text('theme');
+  String get systemTheme => _text('systemTheme');
   String get lightTheme => _text('lightTheme');
   String get darkTheme => _text('darkTheme');
   String get appearance => _text('appearance');
@@ -159,6 +160,7 @@ const _localizedValues = {
     'result': 'Результат',
     'language': 'Язык',
     'theme': 'Тема',
+    'systemTheme': 'Как в устройстве',
     'lightTheme': 'Светлая',
     'darkTheme': 'Темная',
     'appearance': 'Оформление',
@@ -206,6 +208,7 @@ const _localizedValues = {
     'result': 'Result',
     'language': 'Language',
     'theme': 'Theme',
+    'systemTheme': 'Use device setting',
     'lightTheme': 'Light',
     'darkTheme': 'Dark',
     'appearance': 'Appearance',
@@ -253,6 +256,7 @@ const _localizedValues = {
     'result': 'Натыйжа',
     'language': 'Тил',
     'theme': 'Тема',
+    'systemTheme': 'Түзмөктөгүдөй',
     'lightTheme': 'Жарык',
     'darkTheme': 'Караңгы',
     'appearance': 'Көрүнүш',
