@@ -1,11 +1,11 @@
 {
-    "name": "valutakg",
-    "short_name": "valutakg",
+    "name": "Kursom",
+    "short_name": "Kursom",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#181C28",
+    "theme_color": "#181C28",
+    "description": "Currency exchange rates, bank rates, and financial tools for Kyrgyzstan.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

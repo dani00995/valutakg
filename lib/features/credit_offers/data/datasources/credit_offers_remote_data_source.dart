@@ -1,55 +1,58 @@
-import 'dart:convert';
-import 'dart:io';
-
+import 'package:dio/dio.dart';
 import 'package:valutakg/features/credit_offers/data/models/credit_widget_response_dto.dart';
 import 'package:valutakg/features/credit_offers/domain/failures/credit_offers_failure.dart';
 
 class CreditOffersRemoteDataSource {
-  CreditOffersRemoteDataSource({HttpClient? httpClient, Uri? endpoint})
-    : _httpClient = httpClient ?? HttpClient(),
-      _endpoint = endpoint ?? Uri.parse(_defaultEndpoint);
+  const CreditOffersRemoteDataSource(
+    this._dio, {
+    String endpoint = _defaultEndpoint,
+  }) : _endpoint = endpoint;
 
   static const _defaultEndpoint = 'https://api.banks.kg/api/widget/valutakg';
   static const _allowedOrigin = 'https://valuta.kg';
 
-  final HttpClient _httpClient;
-  final Uri _endpoint;
+  final Dio _dio;
+  final String _endpoint;
 
   Future<CreditWidgetResponseDto> getCreditOffers() async {
     try {
-      final request = await _httpClient.getUrl(_endpoint);
-      request.headers
-        ..set(HttpHeaders.acceptHeader, 'application/json')
-        ..set('Origin', _allowedOrigin)
-        ..set(HttpHeaders.refererHeader, '$_allowedOrigin/');
-
-      final response = await request.close();
-      final responseBody = await response.transform(utf8.decoder).join();
-
-      if (response.statusCode != HttpStatus.ok) {
-        throw CreditOffersFailure(
-          'Credit widget request failed with status ${response.statusCode}',
-        );
-      }
-
-      final decodedJson = jsonDecode(responseBody);
-      if (decodedJson is! Map<String, dynamic>) {
+      final response = await _dio.get<Map<String, dynamic>>(
+        _endpoint,
+        options: Options(
+          headers: const {
+            'Origin': _allowedOrigin,
+            'Referer': '$_allowedOrigin/',
+          },
+        ),
+      );
+      final responseData = response.data;
+      if (responseData == null) {
         throw const CreditOffersFailure(
           'Credit widget response has invalid format',
         );
       }
 
-      return CreditWidgetResponseDto.fromJson(decodedJson);
+      return CreditWidgetResponseDto.fromJson(responseData);
     } on CreditOffersFailure {
       rethrow;
-    } on SocketException {
-      throw const CreditOffersFailure('No internet connection');
-    } on FormatException {
-      throw const CreditOffersFailure(
-        'Credit widget response is not valid JSON',
+    } on DioException catch (error) {
+      throw CreditOffersFailure(
+        _mapDioError(error, 'Credit widget request failed'),
       );
     } catch (_) {
       throw const CreditOffersFailure('Failed to load credit offers');
     }
+  }
+
+  String _mapDioError(DioException error, String fallbackMessage) {
+    final statusCode = error.response?.statusCode;
+    if (statusCode != null) {
+      return '$fallbackMessage with status $statusCode';
+    }
+    if (error.type == DioExceptionType.connectionError ||
+        error.type == DioExceptionType.connectionTimeout) {
+      return 'No internet connection';
+    }
+    return fallbackMessage;
   }
 }
