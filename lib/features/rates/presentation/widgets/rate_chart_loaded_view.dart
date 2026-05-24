@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/core/theme/app_theme.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_point.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_snapshot.dart';
@@ -24,17 +25,11 @@ class RateChartLoadedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!snapshot.hasData) {
-      return const SizedBox.shrink();
-    }
-
     final textTheme = Theme.of(context).textTheme;
+    final chartMessage = errorMessage ?? (!snapshot.hasData ? context.l10n.chartDataUnavailable : null);
 
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
-      ),
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(24)),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
@@ -44,18 +39,14 @@ class RateChartLoadedView extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '${snapshot.currencyCode} trend',
+                    context.l10n.trendFor(snapshot.currencyCode),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: textTheme.titleLarge,
                   ),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  _updatedAtLabel(),
-                  maxLines: 1,
-                  style: textTheme.labelMedium,
-                ),
+                Text(_updatedAtLabel(context), maxLines: 1, style: textTheme.labelMedium),
               ],
             ),
             const SizedBox(height: 12),
@@ -69,57 +60,56 @@ class RateChartLoadedView extends StatelessWidget {
               spacing: 14,
               runSpacing: 6,
               children: [
-                _LegendItem(
-                  color: AppTheme.success,
-                  label: 'Buy ${_lastValue(snapshot.buy)}',
-                ),
-                _LegendItem(
-                  color: AppTheme.accent,
-                  label: 'Sell ${_lastValue(snapshot.sell)}',
-                ),
+                _LegendItem(color: AppTheme.success, label: '${context.l10n.buy} ${_lastValue(snapshot.buy)}'),
+                _LegendItem(color: AppTheme.accent, label: '${context.l10n.sell} ${_lastValue(snapshot.sell)}'),
               ],
             ),
-            if (errorMessage != null) ...[
+            if (chartMessage != null) ...[
               const SizedBox(height: 8),
               Text(
-                errorMessage!,
+                chartMessage,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
+                style: textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error),
               ),
             ],
             const SizedBox(height: 16),
             SizedBox(
-              height: 142,
+              height: 168,
               width: double.infinity,
               child: Stack(
                 children: [
-                  Positioned.fill(
-                    child: LineChart(
-                      _chartData(
-                        context: context,
-                        buyColor: AppTheme.success,
-                        sellColor: AppTheme.accent,
+                  if (snapshot.hasData)
+                    Positioned.fill(
+                      child: LineChart(
+                        _chartData(context: context, buyColor: AppTheme.success, sellColor: AppTheme.accent),
+                      ),
+                    )
+                  else
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Center(
+                          child: Text(
+                            context.l10n.chartDataUnavailable,
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodyMedium,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
                   if (isLoading)
                     Positioned.fill(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surface.withValues(alpha: 0.55),
+                          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.55),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: const Center(
-                          child: SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
+                          child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)),
                         ),
                       ),
                     ),
@@ -132,7 +122,7 @@ class RateChartLoadedView extends StatelessWidget {
     );
   }
 
-  String _updatedAtLabel() {
+  String _updatedAtLabel(BuildContext context) {
     final lastPoint = _lastPoint();
     if (lastPoint == null) {
       return '';
@@ -141,7 +131,7 @@ class RateChartLoadedView extends StatelessWidget {
     final time = lastPoint.time.toLocal();
     final hour = time.hour.toString().padLeft(2, '0');
     final minute = time.minute.toString().padLeft(2, '0');
-    return 'Updated $hour:$minute';
+    return context.l10n.updatedAt('$hour:$minute');
   }
 
   RateChartPoint? _lastPoint() {
@@ -161,18 +151,9 @@ class RateChartLoadedView extends StatelessWidget {
     return points.last.value.toStringAsFixed(2);
   }
 
-  LineChartData _chartData({
-    required BuildContext context,
-    required Color buyColor,
-    required Color sellColor,
-  }) {
-    final bounds = _RateChartBounds.fromPoints([
-      ...snapshot.buy,
-      ...snapshot.sell,
-    ]);
-    final gridColor = Theme.of(
-      context,
-    ).colorScheme.onSurface.withValues(alpha: 0.08);
+  LineChartData _chartData({required BuildContext context, required Color buyColor, required Color sellColor}) {
+    final bounds = _RateChartBounds.fromPoints([...snapshot.buy, ...snapshot.sell]);
+    final gridColor = Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08);
 
     return LineChartData(
       minX: bounds.minX,
@@ -182,15 +163,21 @@ class RateChartLoadedView extends StatelessWidget {
       clipData: const FlClipData.all(),
       gridData: FlGridData(
         drawVerticalLine: false,
-        getDrawingHorizontalLine: (_) =>
-            FlLine(color: gridColor, strokeWidth: 1),
+        getDrawingHorizontalLine: (_) => FlLine(color: gridColor, strokeWidth: 1),
       ),
       borderData: FlBorderData(show: false),
-      titlesData: const FlTitlesData(
-        leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      titlesData: FlTitlesData(
+        leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: 28,
+            interval: bounds.xInterval,
+            getTitlesWidget: _bottomTitle,
+          ),
+        ),
       ),
       lineTouchData: LineTouchData(
         touchTooltipData: LineTouchTooltipData(
@@ -199,20 +186,14 @@ class RateChartLoadedView extends StatelessWidget {
                 .map((spot) {
                   return LineTooltipItem(
                     spot.y.toStringAsFixed(2),
-                    TextStyle(
-                      color: spot.barIndex == 0 ? buyColor : sellColor,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    TextStyle(color: spot.barIndex == 0 ? buyColor : sellColor, fontWeight: FontWeight.w800),
                   );
                 })
                 .toList(growable: false);
           },
         ),
       ),
-      lineBarsData: [
-        _lineBarData(snapshot.buy, buyColor),
-        _lineBarData(snapshot.sell, sellColor),
-      ],
+      lineBarsData: [_lineBarData(snapshot.buy, buyColor), _lineBarData(snapshot.sell, sellColor)],
     );
   }
 
@@ -224,25 +205,29 @@ class RateChartLoadedView extends StatelessWidget {
       barWidth: 2.5,
       isStrokeCapRound: true,
       dotData: const FlDotData(show: false),
-      belowBarData: BarAreaData(
-        show: true,
-        color: color.withValues(alpha: 0.08),
-      ),
+      belowBarData: BarAreaData(show: true, color: color.withValues(alpha: 0.08)),
     );
   }
 
   FlSpot _toSpot(RateChartPoint point) {
     return FlSpot(point.time.millisecondsSinceEpoch.toDouble(), point.value);
   }
+
+  Widget _bottomTitle(double value, TitleMeta meta) {
+    final time = DateTime.fromMillisecondsSinceEpoch(value.round()).toLocal();
+    final hour = time.hour.toString().padLeft(2, '0');
+    final minute = time.minute.toString().padLeft(2, '0');
+
+    return SideTitleWidget(
+      meta: meta,
+      space: 8,
+      child: Text('$hour:$minute', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700)),
+    );
+  }
 }
 
 class _RateChartBounds {
-  const _RateChartBounds({
-    required this.minX,
-    required this.maxX,
-    required this.minY,
-    required this.maxY,
-  });
+  const _RateChartBounds({required this.minX, required this.maxX, required this.minY, required this.maxY});
 
   factory _RateChartBounds.fromPoints(List<RateChartPoint> points) {
     var minX = points.first.time.millisecondsSinceEpoch.toDouble();
@@ -280,6 +265,8 @@ class _RateChartBounds {
   final double maxX;
   final double minY;
   final double maxY;
+
+  double get xInterval => ((maxX - minX) / 2).clamp(1, double.infinity).toDouble();
 }
 
 class _CurrencySelector extends StatelessWidget {
@@ -311,15 +298,9 @@ class _CurrencySelector extends StatelessWidget {
             selected: isSelected,
             onSelected: (_) => onCurrencySelected(code),
             showCheckmark: false,
-            labelStyle: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: isSelected ? Colors.white : null,
-            ),
+            labelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: isSelected ? Colors.white : null),
             selectedColor: AppTheme.accent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           );
         },
       ),

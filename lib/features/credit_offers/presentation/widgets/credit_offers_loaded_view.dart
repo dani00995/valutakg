@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/credit_offers/domain/entities/credit_offers_snapshot.dart';
 import 'package:valutakg/features/credit_offers/presentation/widgets/credit_offer_card.dart';
 
@@ -20,10 +21,10 @@ class CreditOffersLoadedView extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('Credit offers', style: textTheme.titleLarge),
+            Text(context.l10n.creditOffers, style: textTheme.titleLarge),
             const Spacer(),
             Text(
-              '${snapshot.offers.length} picks',
+              context.l10n.countOffers(snapshot.offers.length),
               style: textTheme.labelMedium,
             ),
           ],

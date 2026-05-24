@@ -1,39 +1,54 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:valutakg/app/app_settings_storage.dart';
+import 'package:valutakg/app/language_cubit.dart';
 import 'package:valutakg/app/valuta_kg_app.dart';
+import 'package:valutakg/app/theme_cubit.dart';
+import 'package:valutakg/core/di/service_locator.dart';
 import 'package:valutakg/features/credit_offers/domain/entities/credit_offer.dart';
 import 'package:valutakg/features/credit_offers/domain/entities/credit_offers_snapshot.dart';
 import 'package:valutakg/features/credit_offers/domain/entities/credit_rate.dart';
 import 'package:valutakg/features/credit_offers/domain/repositories/credit_offers_repository.dart';
 import 'package:valutakg/features/credit_offers/domain/use_cases/get_credit_offers.dart';
+import 'package:valutakg/features/credit_offers/presentation/cubit/credit_offers_cubit.dart';
 import 'package:valutakg/features/rates/domain/entities/central_bank_rate.dart';
 import 'package:valutakg/features/rates/domain/entities/currency_rate.dart';
+import 'package:valutakg/features/rates/domain/entities/organization_currency_rate.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_point.dart';
 import 'package:valutakg/features/rates/domain/entities/rate_chart_snapshot.dart';
+import 'package:valutakg/features/rates/domain/entities/rate_organization.dart';
+import 'package:valutakg/features/rates/domain/repositories/rate_organizations_repository.dart';
 import 'package:valutakg/features/rates/domain/entities/rates_snapshot.dart';
 import 'package:valutakg/features/rates/domain/repositories/rate_chart_repository.dart';
 import 'package:valutakg/features/rates/domain/repositories/rates_repository.dart';
 import 'package:valutakg/features/rates/domain/use_cases/get_rate_chart.dart';
+import 'package:valutakg/features/rates/domain/use_cases/get_rate_organizations.dart';
 import 'package:valutakg/features/rates/domain/use_cases/get_rates_snapshot.dart';
+import 'package:valutakg/features/rates/presentation/cubit/rate_chart_cubit.dart';
+import 'package:valutakg/features/rates/presentation/cubit/rate_organizations_cubit.dart';
+import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
 
 void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await getIt.reset();
+    await _configureTestDependencies();
+  });
+
   testWidgets('renders crypto home screen and toggles theme', (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(
-      ValutaKgApp(
-        getRatesSnapshot: GetRatesSnapshot(_FakeRatesRepository()),
-        getRateChart: GetRateChart(_FakeRateChartRepository()),
-        getCreditOffers: GetCreditOffers(_FakeCreditOffersRepository()),
-      ),
+      const ValutaKgApp(showSplash: false, showAds: false),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('Exchange rates'), findsOneWidget);
+    expect(find.text('Курсы валют'), findsOneWidget);
     expect(find.text('NBKR'), findsOneWidget);
-    expect(find.text('USD trend'), findsOneWidget);
-    expect(find.textContaining('Updated'), findsOneWidget);
+    expect(find.text('USD график'), findsOneWidget);
+    expect(find.textContaining('Обновлено'), findsOneWidget);
 
     await tester.ensureVisible(
       find.byKey(const ValueKey('rate-chart-currency-eur')),
@@ -42,50 +57,97 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('EUR trend'), findsOneWidget);
+    expect(find.text('EUR график'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('rate-chart-currency-cny')));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('CNY график'), findsOneWidget);
+    expect(find.text('Данных для графика пока нет'), findsWidgets);
 
     await tester.scrollUntilVisible(
-      find.text('Credit offers'),
+      find.text('Курсы по банкам'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
 
-    expect(find.text('Credit offers'), findsOneWidget);
+    expect(find.text('Курсы по банкам'), findsOneWidget);
+    expect(find.text('MBANK'), findsWidgets);
+
+    expect(find.text('Кредиты'), findsOneWidget);
+    expect(
+      find.text('Агро: Под поручительство или под залог автотранспорта'),
+      findsNothing,
+    );
+
+    await tester.tap(find.text('Кредиты'));
+    await tester.pump();
+
+    expect(find.text('Кредиты'), findsWidgets);
     expect(
       find.text('Агро: Под поручительство или под залог автотранспорта'),
       findsOneWidget,
     );
-    expect(find.text('Home'), findsWidgets);
+    expect(find.text('Главная'), findsWidgets);
 
-    await tester.scrollUntilVisible(
-      find.text('Portfolio'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    expect(find.text('Portfolio'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Recently Risen'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    expect(find.text('Recently Risen'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Market Watch'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    expect(find.text('Market Watch'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.light_mode_rounded));
+    await tester.tap(find.text('Главная').last);
     await tester.pump();
 
-    expect(find.byIcon(Icons.dark_mode_rounded), findsOneWidget);
+    await tester.tap(find.text('Калькулятор').last);
+    await tester.pump();
+
+    expect(find.text('Калькулятор'), findsWidgets);
+    expect(find.text('Результат'), findsOneWidget);
+
+    await tester.tap(find.text('Настройки'));
+    await tester.pump();
+
+    expect(find.text('Язык'), findsOneWidget);
+    expect(find.text('Оформление'), findsOneWidget);
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Settings'), findsWidgets);
+    expect(find.text('Language'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.dark_mode_rounded));
+    await tester.pump();
+
+    expect(find.byIcon(Icons.light_mode_rounded), findsOneWidget);
   });
+}
+
+Future<void> _configureTestDependencies() async {
+  final preferences = await SharedPreferences.getInstance();
+
+  getIt
+    ..registerLazySingleton(() => AppSettingsStorage(preferences))
+    ..registerFactory(() => ThemeCubit(getIt<AppSettingsStorage>()))
+    ..registerFactory(() => LanguageCubit(getIt<AppSettingsStorage>()))
+    ..registerLazySingleton<RatesRepository>(_FakeRatesRepository.new)
+    ..registerLazySingleton(() => GetRatesSnapshot(getIt<RatesRepository>()))
+    ..registerFactory(() => RatesCubit(getIt<GetRatesSnapshot>()))
+    ..registerLazySingleton<RateChartRepository>(_FakeRateChartRepository.new)
+    ..registerLazySingleton(() => GetRateChart(getIt<RateChartRepository>()))
+    ..registerFactory(() => RateChartCubit(getIt<GetRateChart>()))
+    ..registerLazySingleton<RateOrganizationsRepository>(
+      _FakeRateOrganizationsRepository.new,
+    )
+    ..registerLazySingleton(
+      () => GetRateOrganizations(getIt<RateOrganizationsRepository>()),
+    )
+    ..registerFactory(
+      () => RateOrganizationsCubit(getIt<GetRateOrganizations>()),
+    )
+    ..registerLazySingleton<CreditOffersRepository>(
+      _FakeCreditOffersRepository.new,
+    )
+    ..registerLazySingleton(
+      () => GetCreditOffers(getIt<CreditOffersRepository>()),
+    )
+    ..registerFactory(() => CreditOffersCubit(getIt<GetCreditOffers>()));
 }
 
 class _FakeRatesRepository implements RatesRepository {
@@ -135,9 +197,33 @@ class _FakeCreditOffersRepository implements CreditOffersRepository {
   }
 }
 
+class _FakeRateOrganizationsRepository implements RateOrganizationsRepository {
+  @override
+  Future<List<RateOrganization>> getOrganizations() async {
+    return const [
+      RateOrganization(
+        id: 5,
+        title: 'MBANK',
+        url: '/bank/mbank',
+        logoUrl: null,
+        isHighlighted: true,
+        updatedAt: null,
+        rates: [
+          OrganizationCurrencyRate(code: 'USD', buy: 87.40, sell: 87.80),
+          OrganizationCurrencyRate(code: 'EUR', buy: 101.10, sell: 102.10),
+        ],
+      ),
+    ];
+  }
+}
+
 class _FakeRateChartRepository implements RateChartRepository {
   @override
   Future<RateChartSnapshot> getRateChart(String currencyCode) async {
+    if (currencyCode == 'cny') {
+      return const RateChartSnapshot(currencyCode: 'CNY', buy: [], sell: []);
+    }
+
     return RateChartSnapshot(
       currencyCode: currencyCode.toUpperCase(),
       buy: [
