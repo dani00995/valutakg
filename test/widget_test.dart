@@ -40,7 +40,9 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const ValutaKgApp(showSplash: false));
+    await tester.pumpWidget(
+      const ValutaKgApp(showSplash: false, showAds: false),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Курсы валют'), findsOneWidget);

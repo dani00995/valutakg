@@ -8,11 +8,13 @@ class AppStartupPage extends StatefulWidget {
   const AppStartupPage({
     required this.themeMode,
     this.showSplash = true,
+    this.showAds = true,
     super.key,
   });
 
   final ThemeMode themeMode;
   final bool showSplash;
+  final bool showAds;
 
   @override
   State<AppStartupPage> createState() => _AppStartupPageState();
@@ -30,6 +32,7 @@ class _AppStartupPageState extends State<AppStartupPage> {
     return CryptoHomePage(
       themeMode: widget.themeMode,
       onThemeChanged: context.read<ThemeCubit>().toggleTheme,
+      showAds: widget.showAds,
     );
   }
 

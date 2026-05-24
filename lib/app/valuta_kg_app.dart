@@ -13,9 +13,10 @@ import 'package:valutakg/features/rates/presentation/cubit/rate_organizations_cu
 import 'package:valutakg/features/rates/presentation/cubit/rates_cubit.dart';
 
 class ValutaKgApp extends StatelessWidget {
-  const ValutaKgApp({this.showSplash = true, super.key});
+  const ValutaKgApp({this.showSplash = true, this.showAds = true, super.key});
 
   final bool showSplash;
+  final bool showAds;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +52,7 @@ class ValutaKgApp extends StatelessWidget {
                 home: AppStartupPage(
                   themeMode: themeMode,
                   showSplash: showSplash,
+                  showAds: showAds,
                 ),
               );
             },
