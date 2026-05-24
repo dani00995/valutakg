@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:valutakg/core/localization/app_localizations.dart';
 import 'package:valutakg/features/credit_offers/presentation/pages/credit_offers_page.dart';
-import 'package:valutakg/features/crypto_market/domain/entities/market_snapshot.dart';
 import 'package:valutakg/features/crypto_market/presentation/widgets/home_header.dart';
 import 'package:valutakg/features/crypto_market/presentation/widgets/home_navigation.dart';
-import 'package:valutakg/features/crypto_market/presentation/widgets/market_list.dart';
-import 'package:valutakg/features/crypto_market/presentation/widgets/portfolio_summary.dart';
-import 'package:valutakg/features/crypto_market/presentation/widgets/section_title.dart';
-import 'package:valutakg/features/crypto_market/presentation/widgets/trending_coins.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rate_chart_section.dart';
 import 'package:valutakg/features/rates/presentation/widgets/rate_organizations_section.dart';
 import 'package:valutakg/features/rates/presentation/pages/statistics_page.dart';
@@ -16,13 +11,11 @@ import 'package:valutakg/features/settings/presentation/pages/settings_page.dart
 
 class CryptoHomePage extends StatefulWidget {
   const CryptoHomePage({
-    required this.marketSnapshot,
     required this.themeMode,
     required this.onThemeChanged,
     super.key,
   });
 
-  final MarketSnapshot marketSnapshot;
   final ThemeMode themeMode;
   final ValueChanged<Brightness> onThemeChanged;
 
@@ -49,7 +42,7 @@ class _CryptoHomePageState extends State<CryptoHomePage> {
               child: IndexedStack(
                 index: _selectedIndex,
                 children: [
-                  _HomeTab(marketSnapshot: widget.marketSnapshot),
+                  const _HomeTab(),
                   const CreditOffersPage(),
                   const StatisticsPage(),
                   const SettingsPage(),
@@ -79,9 +72,7 @@ class _CryptoHomePageState extends State<CryptoHomePage> {
 }
 
 class _HomeTab extends StatelessWidget {
-  const _HomeTab({required this.marketSnapshot});
-
-  final MarketSnapshot marketSnapshot;
+  const _HomeTab();
 
   @override
   Widget build(BuildContext context) {
@@ -93,16 +84,6 @@ class _HomeTab extends StatelessWidget {
         const RateChartSection(),
         const SizedBox(height: 24),
         const RateOrganizationsSection(),
-        const SizedBox(height: 24),
-        PortfolioSummary(snapshot: marketSnapshot),
-        const SizedBox(height: 24),
-        SectionTitle(title: context.l10n.recentlyRisen),
-        const SizedBox(height: 12),
-        TrendingCoins(coins: marketSnapshot.trendingCoins),
-        const SizedBox(height: 24),
-        SectionTitle(title: context.l10n.marketWatch),
-        const SizedBox(height: 12),
-        MarketList(coins: marketSnapshot.marketCoins),
       ],
     );
   }

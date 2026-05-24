@@ -12,9 +12,6 @@ import 'package:valutakg/features/credit_offers/domain/entities/credit_rate.dart
 import 'package:valutakg/features/credit_offers/domain/repositories/credit_offers_repository.dart';
 import 'package:valutakg/features/credit_offers/domain/use_cases/get_credit_offers.dart';
 import 'package:valutakg/features/credit_offers/presentation/cubit/credit_offers_cubit.dart';
-import 'package:valutakg/features/crypto_market/data/repositories/mock_crypto_market_repository.dart';
-import 'package:valutakg/features/crypto_market/domain/repositories/crypto_market_repository.dart';
-import 'package:valutakg/features/crypto_market/domain/use_cases/get_market_snapshot.dart';
 import 'package:valutakg/features/rates/domain/entities/central_bank_rate.dart';
 import 'package:valutakg/features/rates/domain/entities/currency_rate.dart';
 import 'package:valutakg/features/rates/domain/entities/organization_currency_rate.dart';
@@ -43,7 +40,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(390, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const ValutaKgApp());
+    await tester.pumpWidget(const ValutaKgApp(showSplash: false));
     await tester.pumpAndSettle();
 
     expect(find.text('Курсы валют'), findsOneWidget);
@@ -59,6 +56,13 @@ void main() {
     await tester.pump();
 
     expect(find.text('EUR график'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('rate-chart-currency-cny')));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('CNY график'), findsOneWidget);
+    expect(find.text('Данных для графика пока нет'), findsWidgets);
 
     await tester.scrollUntilVisible(
       find.text('Курсы по банкам'),
@@ -88,18 +92,10 @@ void main() {
     await tester.tap(find.text('Главная').last);
     await tester.pump();
 
-    await tester.scrollUntilVisible(
-      find.text('Портфель'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    expect(find.text('Портфель'), findsOneWidget);
-
-    await tester.tap(find.text('Статистика'));
+    await tester.tap(find.text('Калькулятор').last);
     await tester.pump();
 
-    expect(find.text('Калькулятор'), findsOneWidget);
+    expect(find.text('Калькулятор'), findsWidgets);
     expect(find.text('Результат'), findsOneWidget);
 
     await tester.tap(find.text('Настройки'));
@@ -113,25 +109,6 @@ void main() {
 
     expect(find.text('Settings'), findsWidgets);
     expect(find.text('Language'), findsOneWidget);
-
-    await tester.tap(find.text('Home').last);
-    await tester.pump();
-
-    await tester.scrollUntilVisible(
-      find.text('Recently Risen'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    expect(find.text('Recently Risen'), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.text('Market Watch'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-
-    expect(find.text('Market Watch'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.dark_mode_rounded));
     await tester.pump();
@@ -147,12 +124,6 @@ Future<void> _configureTestDependencies() async {
     ..registerLazySingleton(() => AppSettingsStorage(preferences))
     ..registerFactory(() => ThemeCubit(getIt<AppSettingsStorage>()))
     ..registerFactory(() => LanguageCubit(getIt<AppSettingsStorage>()))
-    ..registerLazySingleton<CryptoMarketRepository>(
-      MockCryptoMarketRepository.new,
-    )
-    ..registerLazySingleton(
-      () => GetMarketSnapshot(getIt<CryptoMarketRepository>()),
-    )
     ..registerLazySingleton<RatesRepository>(_FakeRatesRepository.new)
     ..registerLazySingleton(() => GetRatesSnapshot(getIt<RatesRepository>()))
     ..registerFactory(() => RatesCubit(getIt<GetRatesSnapshot>()))
@@ -247,6 +218,10 @@ class _FakeRateOrganizationsRepository implements RateOrganizationsRepository {
 class _FakeRateChartRepository implements RateChartRepository {
   @override
   Future<RateChartSnapshot> getRateChart(String currencyCode) async {
+    if (currencyCode == 'cny') {
+      return const RateChartSnapshot(currencyCode: 'CNY', buy: [], sell: []);
+    }
+
     return RateChartSnapshot(
       currencyCode: currencyCode.toUpperCase(),
       buy: [

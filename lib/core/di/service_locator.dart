@@ -9,9 +9,6 @@ import 'package:valutakg/features/credit_offers/data/repositories/credit_offers_
 import 'package:valutakg/features/credit_offers/domain/repositories/credit_offers_repository.dart';
 import 'package:valutakg/features/credit_offers/domain/use_cases/get_credit_offers.dart';
 import 'package:valutakg/features/credit_offers/presentation/cubit/credit_offers_cubit.dart';
-import 'package:valutakg/features/crypto_market/data/repositories/mock_crypto_market_repository.dart';
-import 'package:valutakg/features/crypto_market/domain/repositories/crypto_market_repository.dart';
-import 'package:valutakg/features/crypto_market/domain/use_cases/get_market_snapshot.dart';
 import 'package:valutakg/features/rates/data/datasources/rate_chart_remote_data_source.dart';
 import 'package:valutakg/features/rates/data/datasources/rate_organizations_remote_data_source.dart';
 import 'package:valutakg/features/rates/data/datasources/rates_remote_data_source.dart';
@@ -49,12 +46,6 @@ Future<void> configureDependencies() async {
           headers: const {'Accept': 'application/json'},
         ),
       ),
-    )
-    ..registerLazySingleton<CryptoMarketRepository>(
-      MockCryptoMarketRepository.new,
-    )
-    ..registerLazySingleton(
-      () => GetMarketSnapshot(getIt<CryptoMarketRepository>()),
     )
     ..registerLazySingleton(() => RatesRemoteDataSource(getIt<Dio>()))
     ..registerLazySingleton<RatesRepository>(

@@ -30,6 +30,7 @@ class AppLocalizations {
   String get loadingCreditOffers => _text('loadingCreditOffers');
   String get loadingOrganizationRates => _text('loadingOrganizationRates');
   String get loadingCalculatorData => _text('loadingCalculatorData');
+  String get chartDataUnavailable => _text('chartDataUnavailable');
   String get rateTrend => _text('rateTrend');
   String get bankRates => _text('bankRates');
   String get updateTimeUnavailable => _text('updateTimeUnavailable');
@@ -118,10 +119,10 @@ class _AppLocalizationsDelegate
 
 const _localizedValues = {
   'ru': {
-    'appTitle': 'Valuta KG',
+    'appTitle': 'Kursom',
     'home': 'Главная',
     'credits': 'Кредиты',
-    'statistics': 'Статистика',
+    'statistics': 'Калькулятор',
     'settings': 'Настройки',
     'exchangeRates': 'Курсы валют',
     'average': 'Средний',
@@ -134,6 +135,7 @@ const _localizedValues = {
     'loadingCreditOffers': 'Загрузка кредитов...',
     'loadingOrganizationRates': 'Загрузка курсов банков...',
     'loadingCalculatorData': 'Загрузка данных калькулятора...',
+    'chartDataUnavailable': 'Данных для графика пока нет',
     'rateTrend': 'график',
     'bankRates': 'Курсы по банкам',
     'updateTimeUnavailable': 'Время обновления недоступно',
@@ -166,10 +168,10 @@ const _localizedValues = {
     'appearance': 'Оформление',
   },
   'en': {
-    'appTitle': 'Valuta KG',
+    'appTitle': 'Kursom',
     'home': 'Home',
     'credits': 'Credits',
-    'statistics': 'Statistics',
+    'statistics': 'Calculator',
     'settings': 'Settings',
     'exchangeRates': 'Exchange rates',
     'average': 'Average',
@@ -182,6 +184,7 @@ const _localizedValues = {
     'loadingCreditOffers': 'Loading credit offers...',
     'loadingOrganizationRates': 'Loading bank rates...',
     'loadingCalculatorData': 'Loading calculator data...',
+    'chartDataUnavailable': 'Chart data is not available yet',
     'rateTrend': 'trend',
     'bankRates': 'Bank rates',
     'updateTimeUnavailable': 'Update time unavailable',
@@ -214,10 +217,10 @@ const _localizedValues = {
     'appearance': 'Appearance',
   },
   'ky': {
-    'appTitle': 'Valuta KG',
+    'appTitle': 'Kursom',
     'home': 'Башкы бет',
     'credits': 'Кредиттер',
-    'statistics': 'Статистика',
+    'statistics': 'Калькулятор',
     'settings': 'Жөндөөлөр',
     'exchangeRates': 'Валюта курстары',
     'average': 'Орточо',
@@ -230,6 +233,7 @@ const _localizedValues = {
     'loadingCreditOffers': 'Кредиттер жүктөлүүдө...',
     'loadingOrganizationRates': 'Банктардын курстары жүктөлүүдө...',
     'loadingCalculatorData': 'Калькулятор маалыматтары жүктөлүүдө...',
+    'chartDataUnavailable': 'График үчүн маалымат азырынча жок',
     'rateTrend': 'графиги',
     'bankRates': 'Банктар боюнча курстар',
     'updateTimeUnavailable': 'Жаңыртуу убактысы жок',
