@@ -25,7 +25,7 @@ class HomeHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       child: Row(
         children: [
-          SquareIconButton(icon: Icons.menu_rounded, onPressed: () {}),
+          const SizedBox.square(dimension: 46),
           const Spacer(),
           Text(title, style: textTheme.titleMedium),
           const Spacer(),
